@@ -1,0 +1,9 @@
+{
+  "method": "For each completed isolated practice stage, record the increase in Claude's weekly all-model usage percentage from immediately before to immediately after that stage, with other Claude sessions paused. Keep the largest observed increase. Do not substitute Band's catalog USD estimate.",
+  "stages": {
+    "1": {"max_delta_pct": null, "runs": 0},
+    "2": {"max_delta_pct": null, "runs": 0},
+    "3": {"max_delta_pct": null, "runs": 0},
+    "4": {"max_delta_pct": null, "runs": 0}
+  }
+}
