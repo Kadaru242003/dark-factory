@@ -1,0 +1,31 @@
+== clean clone of 3b69597e9ef7b77308fa856a3bac485b700dc2b1
+Note: switching to '3b69597e9ef7b77308fa856a3bac485b700dc2b1'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+== build df-stage-1:3b69597e (network allowed only while building, as in a normal image build)
+== run with no outbound network, 2 CPUs, 2g, PORT env unset (default port 8080)
+service answered
+== spec tests (written from the spec, black box over HTTP)
+
+----------------------------------------------------------------------
+Ran 172 tests in 11.644s
+
+FAILED (failures=2)
+== PORT check: same image with PORT=18081
+port_env: pass
+evidence: /var/folders/yv/0gh223x97bj90bsdcdhqrzjr0000gn/T//df-fault.d0HcpF/out/summary.json
+RESULT: checks failed for stage 1 at 3b69597e

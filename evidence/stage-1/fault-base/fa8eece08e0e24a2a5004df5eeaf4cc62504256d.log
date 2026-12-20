@@ -1,0 +1,14 @@
+== clean clone of fa8eece08e0e24a2a5004df5eeaf4cc62504256d
+== build df-stage-1:fa8eece0 (network allowed only while building, as in a normal image build)
+== run with no outbound network, 2 CPUs, 2g, PORT env unset (default port 8080)
+service answered
+== spec tests (written from the spec, black box over HTTP)
+
+----------------------------------------------------------------------
+Ran 172 tests in 9.038s
+
+OK
+== PORT check: same image with PORT=18081
+port_env: pass
+evidence: /var/folders/yv/0gh223x97bj90bsdcdhqrzjr0000gn/T//df-fault.sqySR1/base-out/summary.json
+RESULT: all checks passed for stage 1 at fa8eece0

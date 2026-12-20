@@ -32,3 +32,6 @@ REQ-32 evidence/stage-1/audit/patches/REQ-32.patch
 REQ-33 evidence/stage-1/audit/patches/REQ-33.patch
 REQ-34 evidence/stage-1/audit/patches/REQ-34.patch
 REQ-35 evidence/stage-1/audit/patches/REQ-35.patch
+# corrected faults added after the fa8eece0 batch: see AUDIT.md
+REQ-7 evidence/stage-1/audit/patches/REQ-7-wide-window.patch
+REQ-17 evidence/stage-1/audit/patches/REQ-17-stale-after-state.patch

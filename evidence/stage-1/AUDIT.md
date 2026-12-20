@@ -44,3 +44,16 @@ Summary: 33 faults: caught 28, caught-other 2, missed 3. Not auditable: REQ-8, R
 
 Verdict: not verified. Three missed faults (REQ-7, REQ-17, REQ-35) and two requirements caught only by
 other requirements' tests (REQ-2, REQ-26) go to the tester.
+
+## Round 2: candidate fa8eece08e0e24a2a5004df5eeaf4cc62504256d (tester tests commit, service code unchanged)
+
+Timing record: evidence/stage-1/verifier/timing-fa8eece0.md (verifier, before the batch). Batch run in two foreground parts
+(17 + 16 faults), then the two corrected faults (part3). Ledger rows for this candidate are in evidence/stage-1/faults.csv.
+
+Result: 33 requirements each have at least one caught fault (REQ-8 and REQ-9 not auditable). Every audited requirement is caught by its own named test.
+
+Two faults from the first batch were weak, so they were replaced with corrected faults; the original rows stay in the ledger:
+- REQ-7 (narrow window, `REQ-7.patch`): widened the delay before the idempotency check. No request can race through it, so it could not show a double effect; the suite cannot be faulted by it. Replaced by `REQ-7-wide-window.patch`, which widens the window between the exploited check and its effect. Caught by test_req_7_same_exploited_exactly_one.
+- REQ-17 (body/key swap, `REQ-17.patch`): both checks return 422 validation_failed, so no status or code changes. The fault is observably equivalent and is not a test gap. Replaced by `REQ-17-stale-after-state.patch`, which checks state before stale_time. Caught by test_req_17_order_stale_before_state.
+
+Verdict: the audit passes for candidate fa8eece0 once the two corrected rows are in the ledger. The three misses from round 1 (REQ-7, REQ-17, REQ-35) are now: REQ-35 caught (tampered export tests added in test_extra.py); REQ-7 and REQ-17 caught by the corrected faults.

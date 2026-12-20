@@ -127,6 +127,27 @@ EDITS = [
 ]
 
 
+# Corrected faults added after the stage 1 batch on fa8eece0 (see AUDIT.md):
+#  REQ-7 (wide window): the race window sits between the exploited check and its effect, so
+#    two different-key requests can both pass and both return 200. The original REQ-7 fault only
+#    widened the window before the idempotency check, which no request can race through.
+#  REQ-17 (stale before state): stale_time must come before the state check. The original
+#    REQ-17 fault swapped body and key checks, both of which return 422 validation_failed, so
+#    no status or code changes and the fault is observably equivalent.
+EXTRA = [
+    ("REQ-7", "REQ-7-wide-window", [("server.py", '            with LOCK:\n', '            if True:\n'),
+      ("server.py",
+       '        if STATE.advs[aid]["exploited_day"] is not None:\n            raise Api(409, "already_exploited", "already exploited")\n',
+       '        if STATE.advs[aid]["exploited_day"] is not None:\n            raise Api(409, "already_exploited", "already exploited")\n'
+       '        __import__("time").sleep(0.05)\n')]),
+    ("REQ-17", "REQ-17-stale-after-state", [("server.py",
+      '        if data["day"] < STATE.highest:\n            raise Api(409, "stale_time", "day is lower than the highest accepted day")\n'
+      '        effect, respond = execute(data)\n',
+      '        effect, respond = execute(data)\n'
+      '        if data["day"] < STATE.highest:\n            raise Api(409, "stale_time", "day is lower than the highest accepted day")\n')]),
+]
+
+
 def blob(cand, path):
     return subprocess.run(["git", "show", f"{cand}:{S}{path}"], capture_output=True, text=True,
                           check=True).stdout
@@ -136,7 +157,7 @@ def main(argv):
     cand, outdir, listfile = argv
     os.makedirs(outdir, exist_ok=True)
     lines = []
-    for req, edits in EDITS:
+    for req, edits in [(r, e) for r, e in EDITS] + [(r, e) for r, _n, e in EXTRA]:
         per_file = {}
         for path, old, new in edits:
             text = per_file.get(path) or blob(cand, path)
@@ -150,7 +171,11 @@ def main(argv):
             new = per_file[path].splitlines(keepends=True)
             body = "".join(difflib.unified_diff(orig, new, f"a/{S}{path}", f"b/{S}{path}"))
             chunks.append(f"diff --git a/{S}{path} b/{S}{path}\n" + body)
-        patch = os.path.join(outdir, f"{req}.patch")
+        name = req
+        for r, n, e in EXTRA:
+            if e is edits:
+                name = n
+        patch = os.path.join(outdir, f"{name}.patch")
         with open(patch, "w") as f:
             f.write("".join(chunks))
         lines.append(f"{req} {os.path.relpath(patch, os.path.dirname(os.path.abspath(listfile)))}")

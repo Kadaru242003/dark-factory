@@ -1,0 +1,20 @@
+diff --git a/stage-1/server.py b/stage-1/server.py
+--- a/stage-1/server.py
++++ b/stage-1/server.py
+@@ -465,6 +465,7 @@
+     def execute(d):
+         if STATE.advs[aid]["exploited_day"] is not None:
+             raise Api(409, "already_exploited", "already exploited")
++        __import__("time").sleep(0.05)
+         return ({"op": "exploited", "advisory_id": aid, "day": d["day"]},
+                 lambda: (200, {"advisory": adv_view(aid)}))
+     return write_flow(ident, "POST", "/advisories/" + aid + "/exploited", headers, raw, validator, execute)
+@@ -715,7 +716,7 @@
+         try:
+             n = int(self.headers.get("Content-Length") or 0)
+             raw = self.rfile.read(n) if n else b""
+-            with LOCK:
++            if True:
+                 try:
+                     status, obj = route(method, self.path, self.headers, raw)
+                 except Api as err:

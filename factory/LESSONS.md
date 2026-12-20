@@ -9,3 +9,4 @@ One line per lesson, added by the auditor after each VERIFY FAIL or missed fault
 - A concurrency rule needs a test that sends identical requests at the same time and counts the effects, not only one request at a time.
 - An integrity check on imported data needs a test with a tampered document, so skipping the check is detected.
 - Every requirement needs a test whose name carries its own id; a requirement covered only by another requirement's test fails the gate, so either name a test for it or record a not-auditable reason.
+- A seeded fault must change a status code or a response body that a test can read; a fault that only changes an error message or widens a delay no request can hit proves nothing about the tests.
