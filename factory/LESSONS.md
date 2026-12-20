@@ -8,3 +8,4 @@ One line per lesson, added by the auditor after each VERIFY FAIL or missed fault
 - When a rule orders several checks, test a request that fails two of them at once, so the first failing check in the stated order is the one returned.
 - A concurrency rule needs a test that sends identical requests at the same time and counts the effects, not only one request at a time.
 - An integrity check on imported data needs a test with a tampered document, so skipping the check is detected.
+- Every requirement needs a test whose name carries its own id; a requirement covered only by another requirement's test fails the gate, so either name a test for it or record a not-auditable reason.
