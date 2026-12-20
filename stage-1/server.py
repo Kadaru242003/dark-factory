@@ -3,12 +3,14 @@ import hashlib
 import json
 import os
 import re
+import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
 
 from versions import parse as parse_version, in_any
 from planner_policy import select_plan
+from weights import weight
 
 PKG_RE = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 ID_RE = re.compile(r"[A-Za-z0-9_.:-]{1,64}")
@@ -228,12 +230,7 @@ class State:
 
     def weight(self, e, day):
         adv, dep = self.advs[e["advisory_id"]], self.deps[e["deployment_id"]]
-        w = dep["criticality"] * adv["severity"]
-        if adv["exploited_day"] is not None and adv["exploited_day"] <= day:
-            w *= 10
-        if day > e["fix_by"]:
-            w *= 5
-        return w
+        return weight(dep["criticality"], adv["severity"], adv["exploited_day"], e["fix_by"], day)
 
 
 STATE = None
@@ -331,8 +328,8 @@ def load():
             # drop any torn tail so later appends start on a clean line
             write_journal(entries)
             return
-        except Exception:  # pylint: disable=broad-except
-            pass
+        except Exception as err:  # pylint: disable=broad-except
+            print("journal replay failed, starting empty:", repr(err), file=sys.stderr)
     STATE = None
     JOURNAL_FH = None
 
@@ -347,9 +344,6 @@ def digest(entries):
 
 
 # ---------------------------------------------------------------- request handling
-
-READ_ROLES = {}
-
 
 def caller_of(headers):
     auth = headers.get("Authorization")
@@ -550,6 +544,15 @@ def ep_token(ident, headers, raw):
     return write_flow(ident, "POST", "/tokens", headers, raw, validator, execute)
 
 
+def plan_inputs():
+    """(deployments, advisories, releases, exposures) as plain dicts/lists for select_plan."""
+    st = STATE
+    deployments = {i: {"criticality": x["criticality"], "windows": x["windows"],
+                       "packages": x["packages"]} for i, x in st.deps.items()}
+    releases = {p: sorted(vs, key=parse_version) for p, vs in st.releases.items()}
+    return deployments, st.advs, releases, [dict(e) for e in st.all_exposures()]
+
+
 def ep_plan(ident, headers, raw):
     def validator(b):
         need_keys(b, ("day", "slots"))
@@ -560,13 +563,7 @@ def ep_plan(ident, headers, raw):
     def execute(d):
         if d["day"] in STATE.plans:
             raise Api(409, "already_planned", "day already planned")
-        st = STATE
-        deployments = {i: {"criticality": x["criticality"], "windows": x["windows"],
-                           "packages": x["packages"]} for i, x in st.deps.items()}
-        advisories = {a: v for a, v in st.advs.items()}
-        releases = {p: sorted(vs, key=parse_version) for p, vs in st.releases.items()}
-        exposures = [dict(e) for e in st.all_exposures()]
-        chosen = select_plan(d["day"], d["slots"], deployments, advisories, releases, exposures)
+        chosen = select_plan(d["day"], d["slots"], *plan_inputs())
         ups = [{"deployment_id": a, "package": b, "version": c} for a, b, c in chosen]
         return ({"op": "plan", "day": d["day"], "slots": d["slots"], "upgrades": ups},
                 lambda: (201, {"plan": {"day": d["day"], "slots": d["slots"], "upgrades": ups}}))
