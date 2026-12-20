@@ -12,7 +12,7 @@ close an open exposure.
 
 select_plan (the served policy): per (deployment, package) pick the closing version with the
 best net gain (weight of exposures it closes minus weight of exposures it would open; ties to
-the newest), then take the `slots` best pairs. select_baseline is the S14 starting policy,
+the middle of the tied versions, which hedges against advisories not yet published), then take the `slots` best pairs. select_baseline is the S14 starting policy,
 kept for measurement only.
 """
 from versions import parse, in_any
@@ -70,6 +70,7 @@ def select_plan(day, slots, deployments, advisories, releases, exposures=None):
         open_ids = {e["advisory_id"] for e in exps}
         others = [a for aid, a in advisories.items() if a["package"] == pkg and aid not in open_ids]
         best = None
+        cands = []
         for v in releases.get(pkg, ()):
             pv = parse(v)
             if pv <= run:
@@ -82,9 +83,12 @@ def select_plan(day, slots, deployments, advisories, releases, exposures=None):
                          for e in closing)
             opened = sum(weight(crit, a["severity"], a["exploited_day"], day, day)
                          for a in others if in_any(pv, a["ranges"]))
-            key = (closed - opened, pv)
-            if best is None or key > best[0]:
-                best = (key, v)
+            cands.append((closed - opened, pv, v))
+        if cands:
+            top = max(c[0] for c in cands)
+            ties = sorted(c for c in cands if c[0] == top)
+            pick = ties[len(ties) // 2]
+            best = ((pick[0], pick[1]), pick[2])
         if best is not None:
             items.append((-best[0][0], dep_id, pkg, best[1]))
     items.sort()
