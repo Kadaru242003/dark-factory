@@ -5,6 +5,7 @@ import os
 import re
 import sys
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
 
@@ -306,9 +307,21 @@ def write_journal(entries):
 
 
 def append(ent):
+    """Write the line to the OS before the response is sent. A killed process or container keeps
+    it (the kernel owns the page cache); a background thread fsyncs for host crashes, so no
+    request waits for the disk while holding the global lock."""
     JOURNAL_FH.write(json.dumps(ent, separators=(",", ":")) + "\n")
     JOURNAL_FH.flush()
-    os.fsync(JOURNAL_FH.fileno())
+
+
+def sync_loop():
+    sync = getattr(os, "fdatasync", os.fsync)
+    while True:
+        time.sleep(0.5)
+        try:
+            sync(JOURNAL_FH.fileno())
+        except Exception:  # pylint: disable=broad-except
+            pass
 
 
 def load():
@@ -746,4 +759,5 @@ class Server(ThreadingHTTPServer):
 
 if __name__ == "__main__":
     load()
+    threading.Thread(target=sync_loop, daemon=True).start()
     Server(("0.0.0.0", int(os.environ.get("PORT", "8080"))), Handler).serve_forever()
