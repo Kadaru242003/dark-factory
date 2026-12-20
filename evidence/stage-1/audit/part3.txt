@@ -1,2 +1,0 @@
-REQ-7 evidence/stage-1/audit/patches/REQ-7-wide-window.patch
-REQ-17 evidence/stage-1/audit/patches/REQ-17-stale-after-state.patch

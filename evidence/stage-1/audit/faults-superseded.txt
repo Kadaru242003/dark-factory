@@ -1,0 +1,3 @@
+# originals superseded at fa8eece0 (equivalent faults; see equivalent-faults.md). Not batched at 8c34b0a.
+REQ-7 evidence/stage-1/audit/patches/REQ-7.patch
+REQ-17 evidence/stage-1/audit/patches/REQ-17.patch

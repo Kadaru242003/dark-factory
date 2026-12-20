@@ -1,5 +1,3 @@
-REQ-20 evidence/stage-1/audit/patches/REQ-20.patch
-REQ-21 evidence/stage-1/audit/patches/REQ-21.patch
 REQ-22 evidence/stage-1/audit/patches/REQ-22.patch
 REQ-23 evidence/stage-1/audit/patches/REQ-23.patch
 REQ-24 evidence/stage-1/audit/patches/REQ-24.patch
@@ -14,3 +12,5 @@ REQ-32 evidence/stage-1/audit/patches/REQ-32.patch
 REQ-33 evidence/stage-1/audit/patches/REQ-33.patch
 REQ-34 evidence/stage-1/audit/patches/REQ-34.patch
 REQ-35 evidence/stage-1/audit/patches/REQ-35.patch
+REQ-7 evidence/stage-1/audit/patches/REQ-7-wide-window.patch
+REQ-17 evidence/stage-1/audit/patches/REQ-17-stale-after-state.patch
