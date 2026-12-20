@@ -19,7 +19,7 @@ class Idempotency(Base):
                 with self.subTest((p, k and len(k))):
                     self.assertErr(call("POST", p, b, t, key=k), 422, "validation_failed")
             with self.subTest(("ok", p)):
-                self.assertIn(call("POST", p, b, t, key="k" * 200)[0], (200, 201))
+                self.assertIn(call("POST", p, b, t, key=("%03d" % len(p) + "k" * 200)[:200])[0], (200, 201))
 
     def test_req_34_key_lengths(self):
         self.assertOk(release("a", "1.0.0", key="k"), 201)
