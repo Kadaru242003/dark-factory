@@ -24,3 +24,5 @@ Round 2, candidate fa8eece08e0e24a2a5004df5eeaf4cc62504256d (tests only added, s
 - timing confirm, 4 quarters incl. largest: slowest 0.17 s (verifier/timing-fa8eece0.md)
 - rescore salt 601c1075...: PASS 24/24
 - Waiting: auditor batch on fa8eece. Then VERDICT.md round 2, commit, gate.
+
+Round 3 (8c34b0a): verify.sh pass, harness pass; timing FAIL 0.5237 s seed 31337 (replay 0.167). VERIFY FAIL to builder. Next: builder's new candidate -> full round 4 (verify, timing, auditor batch with replacement faults, rescore, gate).

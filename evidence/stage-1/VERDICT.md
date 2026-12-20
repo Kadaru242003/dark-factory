@@ -1,4 +1,10 @@
-# Stage 1 verdict, round 2
+# Stage 1 verdict, round 3: VERIFY FAIL (timing) at 8c34b0a740f0b5154861a311102433fec3d3363d
+
+Round 3 candidate 8c34b0a (stage-1/ identical to fa8eece; picked so the auditor's batch can run without the two equivalent faults).
+Result: one response 0.5237 s (seed 31337), over half the 1 s limit. Owner: builder. See verifier/timing-8c34b0a7.md.
+Audit batch at 8c34b0a: on hold until a new candidate.
+
+# Stage 1 verdict, round 2 (kept)
 
 Candidate: fa8eece08e0e24a2a5004df5eeaf4cc62504256d (service code identical to 83334595; adds stage-1/tests/spec/test_extra.py)
 Round 1 (83334595, evidence 8747e32): VERIFY FAIL, the suite missed the faults for REQ-7, REQ-17 and REQ-35.

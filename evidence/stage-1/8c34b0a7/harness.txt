@@ -1,0 +1,7 @@
+building /var/folders/yv/0gh223x97bj90bsdcdhqrzjr0000gn/T/df-verify.BUo7x8/repo/stage-1 ...
+  stage 1: pass  (log: /Users/kadaru/sf-final/band-work/judged-20261221/evidence/stage-1/8c34b0a7/harness-run/stage-1.log)
+  stage 2: fail  (log: /Users/kadaru/sf-final/band-work/judged-20261221/evidence/stage-1/8c34b0a7/harness-run/stage-2.log)
+highest contiguous stage: 1
+claimed stage: 1 on the shipped checks
+report: /Users/kadaru/sf-final/band-work/judged-20261221/evidence/stage-1/8c34b0a7/harness-run/report.json
+NOTE: this run only includes a portion of the full tests that are applied before judging; this is meant to provide directional feedback, and ultimately you may not pass the stage with the full set of tests.
