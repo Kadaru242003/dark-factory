@@ -1,0 +1,19 @@
+{
+  "stage": 1,
+  "commit": "83334595633ee3dea6b69051d13af1f75df0c74c",
+  "build": "pass",
+  "ready": "pass",
+  "spec_tests": "pass",
+  "spec_tests_run": 156,
+  "spec_tests_failed": 0,
+  "spec_tests_skipped": 0,
+  "browser_tests": "absent",
+  "browser_tests_run": 0,
+  "browser_tests_failed": 0,
+  "browser_tests_skipped": 0,
+  "organiser_harness": "pass",
+  "port_env": "pass",
+  "network": "internal only, no outbound, own network per run",
+  "limits": {"cpus": "2", "memory": "2g"},
+  "seconds": 20
+}
