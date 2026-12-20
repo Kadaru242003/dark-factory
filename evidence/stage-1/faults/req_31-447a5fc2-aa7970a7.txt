@@ -1,0 +1,31 @@
+== clean clone of e830a4ee110ea03801a531d8d7ce5a5f93c90b3b
+Note: switching to 'e830a4ee110ea03801a531d8d7ce5a5f93c90b3b'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+== build df-stage-1:e830a4ee (network allowed only while building, as in a normal image build)
+== run with no outbound network, 2 CPUs, 2g, PORT env unset (default port 8080)
+service answered
+== spec tests (written from the spec, black box over HTTP)
+
+----------------------------------------------------------------------
+Ran 172 tests in 11.318s
+
+FAILED (failures=12, errors=2)
+== PORT check: same image with PORT=18081
+port_env: pass
+evidence: /var/folders/yv/0gh223x97bj90bsdcdhqrzjr0000gn/T//df-fault.wHGMeR/out/summary.json
+RESULT: checks failed for stage 1 at e830a4ee

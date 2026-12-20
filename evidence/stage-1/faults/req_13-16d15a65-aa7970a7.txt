@@ -1,0 +1,31 @@
+== clean clone of 9f4ad2190e6e30e4ff25a2966c64bd74fcfe7d9d
+Note: switching to '9f4ad2190e6e30e4ff25a2966c64bd74fcfe7d9d'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+== build df-stage-1:9f4ad219 (network allowed only while building, as in a normal image build)
+== run with no outbound network, 2 CPUs, 2g, PORT env unset (default port 8080)
+service answered
+== spec tests (written from the spec, black box over HTTP)
+
+----------------------------------------------------------------------
+Ran 172 tests in 10.729s
+
+FAILED (failures=21, errors=3)
+== PORT check: same image with PORT=18081
+port_env: pass
+evidence: /var/folders/yv/0gh223x97bj90bsdcdhqrzjr0000gn/T//df-fault.WY6vyz/out/summary.json
+RESULT: checks failed for stage 1 at 9f4ad219

@@ -57,3 +57,12 @@ Two faults from the first batch were weak, so they were replaced with corrected 
 - REQ-17 (body/key swap, `REQ-17.patch`): both checks return 422 validation_failed, so no status or code changes. The fault is observably equivalent and is not a test gap. Replaced by `REQ-17-stale-after-state.patch`, which checks state before stale_time. Caught by test_req_17_order_stale_before_state.
 
 Verdict: the audit passes for candidate fa8eece0 once the two corrected rows are in the ledger. The three misses from round 1 (REQ-7, REQ-17, REQ-35) are now: REQ-35 caught (tampered export tests added in test_extra.py); REQ-7 and REQ-17 caught by the corrected faults.
+
+## Round 4: candidate aa7970a75c0ce22e74cc0ad606f359fe7b0ba0b2 (stage-1/server.py: journal fsync moved out of the lock)
+
+Batch list: evidence/stage-1/audit/faults.txt at 07e2f17 (33 faults, including REQ-7-wide-window and REQ-17-stale-after-state;
+the two superseded originals are not batched, see audit/equivalent-faults.md). All 33 patches apply to aa7970a.
+Timing record: evidence/stage-1/verifier/timing-aa7970a7.md (verifier, before the batch). Batch run in two foreground parts (17 + 16).
+
+Result: 33 faults, all caught (caught 33, missed 0). REQ-8 and REQ-9 stay not auditable (not-auditable.csv).
+Verdict: all audited requirements have a caught fault at aa7970a.
