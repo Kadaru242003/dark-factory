@@ -14,3 +14,13 @@ Done:
 Next:
 - Wait for auditor's faults.csv/not-auditable.csv at 83334595.
 - not-auditable.csv rows for REQ-8/9 (auditor), VERDICT.md, commit evidence, gate.sh.
+
+Round 1 result: VERIFY FAIL sent to tester (+auditor copy). Evidence commit 8747e32. Gate: missed REQ-7/17/35; caught-other only REQ-2/26.
+Round 2 todo on new candidate: harness isolated run (stage-1-round-2), verify.sh, timing sim (simplay.py, one quarter at a time, before batch), tell auditor, rescore, VERDICT.md, commit, gate.
+
+Round 2, candidate fa8eece08e0e24a2a5004df5eeaf4cc62504256d (tests only added, service identical):
+- harness isolated run stage-1-round-2: stage 1 pass
+- verify.sh: 172/172, PORT, organiser harness pass (evidence/stage-1/fa8eece0/summary.json)
+- timing confirm, 4 quarters incl. largest: slowest 0.17 s (verifier/timing-fa8eece0.md)
+- rescore salt 601c1075...: PASS 24/24
+- Waiting: auditor batch on fa8eece. Then VERDICT.md round 2, commit, gate.

@@ -1,0 +1,4 @@
+{"seed": 1, "size": "default", "ok": true, "loss": 40080586, "days": 90, "calls": 5085, "slowest": 0.128, "half_limit_ok": true, "seconds": 244.0}
+{"seed": 2, "size": "default", "ok": true, "loss": 34714233, "days": 90, "calls": 5072, "slowest": 0.1434, "half_limit_ok": true, "seconds": 236.6}
+{"seed": 31337, "size": "default", "ok": true, "loss": 48633495, "days": 90, "calls": 5225, "slowest": 0.1566, "half_limit_ok": true, "seconds": 240.5}
+{"seed": 9001, "size": "largest", "ok": true, "loss": 104502833, "days": 180, "calls": 10676, "slowest": 0.1736, "half_limit_ok": true, "seconds": 507.2}

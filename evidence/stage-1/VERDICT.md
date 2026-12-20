@@ -1,21 +1,18 @@
-# Stage 1 verdict, round 1
+# Stage 1 verdict, round 2
 
-Candidate: 83334595633ee3dea6b69051d13af1f75df0c74c (builder 1cdcb61 service code + tester suite 8333459)
-Result: VERIFY FAIL (audit: 3 seeded faults missed by the suite)
+Candidate: fa8eece08e0e24a2a5004df5eeaf4cc62504256d (service code identical to 83334595; adds stage-1/tests/spec/test_extra.py)
+Round 1 (83334595, evidence 8747e32): VERIFY FAIL, the suite missed the faults for REQ-7, REQ-17 and REQ-35.
 
-| Check | Command | Result |
-|---|---|---|
-| Job check | `.venv/bin/python -m harness run --track exposure --repo <clean clone at candidate> --stage 1 --out runs/exposure-judged-20261221/stage-1-round-1 --mode isolated` | stage 1 pass |
-| verify.sh | `HARNESS_DIR=/Users/kadaru/sf-final/starfield-buildathon-2026 HARNESS_TRACK=exposure factory/verify.sh 1 83334595...` | build, ready, 156/156 spec tests (0 skipped), PORT, organiser harness: pass (83334595/summary.json) |
-| Simulator | world_1 play+audit, 23 quarters incl. 3 largest | pass; slowest response 0.4799 s < 0.5 s (verifier/timing-83334595.md) |
-| Rescore | `factory/rescore.py --stage 1 --commit <cand> --cmd 'python3 evidence/stage-1/tools/one.py {seed} {policy}'` | PASS 24/24 fresh seeds better than baseline (SCORE.md) |
-| REQ-8 | verify.sh: internal network only, PORT=18081 check | pass (not-auditable.csv) |
-| REQ-9 | kill -9 + restart, state/export equal, idempotent repeats identical | pass (verifier/req9-restart-83334595.txt) |
-| Audit | auditor batch, 33 faults | 28 caught, 2 caught-other (REQ-2, REQ-26), 3 missed (REQ-7, REQ-17, REQ-35) — FAIL |
+| Check | Result |
+|---|---|
+| Job check, harness --mode isolated (runs/exposure-judged-20261221/stage-1-round-2) | stage 1 pass |
+| verify.sh with HARNESS_DIR/HARNESS_TRACK | build, ready, 172/172 spec tests (0 skipped), PORT, organiser harness: pass (fa8eece0/summary.json) |
+| Simulator + timing | 4 quarters incl. largest on the fa8eece image, slowest 0.17 s; round 1: 23 quarters on identical service, slowest 0.48 s (verifier/timing-*.md) |
+| Rescore, 24 fresh seeds, salt 601c1075... | PASS, better on 24/24 (SCORE.md) |
+| REQ-8 | internal network only + PORT check pass (not-auditable.csv) |
+| REQ-9 | kill -9 restart, state/export equal, idempotent repeats identical (verifier/req9-restart-83334595.txt, same service code) |
+| Audit, round 2 (8c34b0a) | 31 caught, 2 missed (REQ-7.patch, REQ-17.patch); replacement faults caught |
 
-Per requirement: REQ-1..35 all have passing spec tests at the candidate; REQ-8/9 by recorded observation above.
-Audit gaps (owner: tester): REQ-7, REQ-17, REQ-35 faults missed; REQ-2, REQ-26 faults caught only by another requirement's test.
-
-Builder claims audit: every "done" claim has a passing test or recorded observation. REQ-33 was claimed "partial", but the
-rescore shows the candidate better on every one of 24 fresh seeds. False claims found: none. The tests for REQ-7, REQ-17 and REQ-35
-pass, but they are too weak to catch a seeded fault, so those three claims are not yet proven.
+The verifier checked both missed faults and found them effectively equivalent (verifier/equivalent-faults-fa8eece0.md).
+The ledger still marks them `missed` at this candidate, so the gate fails until the auditor records them as equivalent.
+False claims: none.
