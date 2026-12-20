@@ -1,428 +1,428 @@
 {
  "stage": 1,
- "commit": "fa8eece08e0e24a2a5004df5eeaf4cc62504256d",
+ "commit": "aa7970a75c0ce22e74cc0ad606f359fe7b0ba0b2",
  "result": "pass",
  "reason": "never worse than the baseline on any seed",
  "rule": "strict: worse than the baseline on any seed, any rule break, any failed run or a run over half the time limit is a FAIL",
  "direction": "lower",
  "seed_count": 24,
- "salt": "601c1075480f1a90380628cfa4173e81",
+ "salt": "b3a691f0646728e41fda6efcc8bf2b3f",
  "seed_max": 2147483647,
  "seeds": [
-  527695282,
-  1007009939,
-  1549220384,
-  10240098,
-  789174919,
-  443939518,
-  171537244,
-  648241755,
-  2118242661,
-  316968041,
-  392481760,
-  49689020,
-  1865918171,
-  1691009591,
-  1655247986,
-  176611161,
-  1041661655,
-  233387382,
-  727983907,
-  1119272855,
-  1499901423,
-  898500604,
-  1261475524,
-  791035904
+  1169391758,
+  2064455952,
+  31105079,
+  1053631824,
+  1753871816,
+  866697351,
+  438658571,
+  797495072,
+  1586313290,
+  218085585,
+  991349023,
+  1116750036,
+  1098569858,
+  1821790285,
+  293621976,
+  758669750,
+  529159384,
+  1695163465,
+  1097181767,
+  1670847041,
+  498166784,
+  1064529952,
+  1930513212,
+  1644051846
  ],
  "time_limit": null,
  "cmd": "python3 evidence/stage-1/tools/one.py {seed} {policy}",
  "better": 24,
  "ties": 0,
- "baseline_total": 1614780967.0,
- "candidate_total": 825116576.0,
- "generated": "2026-12-20T19:07:59+00:00",
+ "baseline_total": 1661341459.0,
+ "candidate_total": 861638983.0,
+ "generated": "2026-12-20T21:31:34+00:00",
  "per_seed": [
   {
-   "seed": 527695282,
+   "seed": 1169391758,
    "baseline": {
     "ok": true,
-    "value": 60702954.0,
+    "value": 61639227.0,
     "rule_breaks": 0,
-    "seconds": 8.242
+    "seconds": 2.178
    },
    "candidate": {
     "ok": true,
-    "value": 32664832.0,
+    "value": 38947470.0,
     "rule_breaks": 0,
-    "seconds": 4.842
+    "seconds": 2.707
    },
    "verdict": "ok"
   },
   {
-   "seed": 1007009939,
+   "seed": 2064455952,
    "baseline": {
     "ok": true,
-    "value": 67701921.0,
+    "value": 54442535.0,
     "rule_breaks": 0,
-    "seconds": 7.385
+    "seconds": 2.21
    },
    "candidate": {
     "ok": true,
-    "value": 31741851.0,
+    "value": 32026594.0,
     "rule_breaks": 0,
-    "seconds": 7.511
+    "seconds": 9.818
    },
    "verdict": "ok"
   },
   {
-   "seed": 1549220384,
+   "seed": 31105079,
    "baseline": {
     "ok": true,
-    "value": 84071171.0,
+    "value": 53474431.0,
     "rule_breaks": 0,
-    "seconds": 6.669
+    "seconds": 5.366
    },
    "candidate": {
     "ok": true,
-    "value": 39139614.0,
+    "value": 24773564.0,
     "rule_breaks": 0,
-    "seconds": 9.213
+    "seconds": 9.951
    },
    "verdict": "ok"
   },
   {
-   "seed": 10240098,
+   "seed": 1053631824,
    "baseline": {
     "ok": true,
-    "value": 62135682.0,
+    "value": 58404683.0,
     "rule_breaks": 0,
-    "seconds": 6.842
+    "seconds": 8.54
    },
    "candidate": {
     "ok": true,
-    "value": 28747814.0,
+    "value": 30166790.0,
     "rule_breaks": 0,
-    "seconds": 7.452
+    "seconds": 11.693
    },
    "verdict": "ok"
   },
   {
-   "seed": 789174919,
+   "seed": 1753871816,
    "baseline": {
     "ok": true,
-    "value": 66457646.0,
+    "value": 60296050.0,
     "rule_breaks": 0,
-    "seconds": 9.231
+    "seconds": 8.64
    },
    "candidate": {
     "ok": true,
-    "value": 33033707.0,
+    "value": 29961252.0,
     "rule_breaks": 0,
-    "seconds": 11.332
+    "seconds": 10.825
    },
    "verdict": "ok"
   },
   {
-   "seed": 443939518,
+   "seed": 866697351,
    "baseline": {
     "ok": true,
-    "value": 53644496.0,
+    "value": 59199152.0,
     "rule_breaks": 0,
-    "seconds": 9.403
+    "seconds": 9.843
    },
    "candidate": {
     "ok": true,
-    "value": 26689350.0,
+    "value": 31452610.0,
     "rule_breaks": 0,
-    "seconds": 10.095
+    "seconds": 14.502
    },
    "verdict": "ok"
   },
   {
-   "seed": 171537244,
+   "seed": 438658571,
    "baseline": {
     "ok": true,
-    "value": 64831995.0,
+    "value": 57594331.0,
     "rule_breaks": 0,
-    "seconds": 8.096
+    "seconds": 10.053
    },
    "candidate": {
     "ok": true,
-    "value": 32148321.0,
+    "value": 30252996.0,
     "rule_breaks": 0,
-    "seconds": 8.147
+    "seconds": 10.313
    },
    "verdict": "ok"
   },
   {
-   "seed": 648241755,
+   "seed": 797495072,
    "baseline": {
     "ok": true,
-    "value": 82938367.0,
+    "value": 38742053.0,
     "rule_breaks": 0,
-    "seconds": 10.958
+    "seconds": 8.304
    },
    "candidate": {
     "ok": true,
-    "value": 46640228.0,
+    "value": 20691371.0,
     "rule_breaks": 0,
-    "seconds": 12.7
+    "seconds": 7.169
    },
    "verdict": "ok"
   },
   {
-   "seed": 2118242661,
+   "seed": 1586313290,
    "baseline": {
     "ok": true,
-    "value": 55311524.0,
+    "value": 96660097.0,
     "rule_breaks": 0,
-    "seconds": 11.47
+    "seconds": 5.66
    },
    "candidate": {
     "ok": true,
-    "value": 27512617.0,
+    "value": 53894987.0,
     "rule_breaks": 0,
-    "seconds": 7.24
+    "seconds": 13.733
    },
    "verdict": "ok"
   },
   {
-   "seed": 316968041,
+   "seed": 218085585,
    "baseline": {
     "ok": true,
-    "value": 81995005.0,
+    "value": 94933442.0,
     "rule_breaks": 0,
-    "seconds": 3.971
+    "seconds": 11.84
    },
    "candidate": {
     "ok": true,
-    "value": 34375735.0,
+    "value": 44785321.0,
     "rule_breaks": 0,
-    "seconds": 3.088
+    "seconds": 12.437
    },
    "verdict": "ok"
   },
   {
-   "seed": 392481760,
+   "seed": 991349023,
    "baseline": {
     "ok": true,
-    "value": 68599787.0,
+    "value": 69794076.0,
     "rule_breaks": 0,
-    "seconds": 2.802
+    "seconds": 11.203
    },
    "candidate": {
     "ok": true,
-    "value": 34719484.0,
+    "value": 36267097.0,
     "rule_breaks": 0,
-    "seconds": 3.678
+    "seconds": 12.736
    },
    "verdict": "ok"
   },
   {
-   "seed": 49689020,
+   "seed": 1116750036,
    "baseline": {
     "ok": true,
-    "value": 80374596.0,
+    "value": 77708084.0,
     "rule_breaks": 0,
-    "seconds": 3.458
+    "seconds": 9.597
    },
    "candidate": {
     "ok": true,
-    "value": 34206084.0,
+    "value": 43158611.0,
     "rule_breaks": 0,
-    "seconds": 3.974
+    "seconds": 11.606
    },
    "verdict": "ok"
   },
   {
-   "seed": 1865918171,
+   "seed": 1098569858,
    "baseline": {
     "ok": true,
-    "value": 49289344.0,
+    "value": 90311394.0,
     "rule_breaks": 0,
-    "seconds": 2.562
+    "seconds": 11.2
    },
    "candidate": {
     "ok": true,
-    "value": 28879789.0,
+    "value": 39114298.0,
     "rule_breaks": 0,
-    "seconds": 3.191
+    "seconds": 13.934
    },
    "verdict": "ok"
   },
   {
-   "seed": 1691009591,
+   "seed": 1821790285,
    "baseline": {
     "ok": true,
-    "value": 60596660.0,
+    "value": 80895379.0,
     "rule_breaks": 0,
-    "seconds": 2.906
+    "seconds": 8.071
    },
    "candidate": {
     "ok": true,
-    "value": 33265846.0,
+    "value": 38140541.0,
     "rule_breaks": 0,
-    "seconds": 3.502
+    "seconds": 3.395
    },
    "verdict": "ok"
   },
   {
-   "seed": 1655247986,
+   "seed": 293621976,
    "baseline": {
     "ok": true,
-    "value": 62285441.0,
+    "value": 61918642.0,
     "rule_breaks": 0,
-    "seconds": 3.012
+    "seconds": 2.642
    },
    "candidate": {
     "ok": true,
-    "value": 38386808.0,
+    "value": 34605672.0,
     "rule_breaks": 0,
-    "seconds": 3.706
+    "seconds": 3.339
    },
    "verdict": "ok"
   },
   {
-   "seed": 176611161,
+   "seed": 758669750,
    "baseline": {
     "ok": true,
-    "value": 74149886.0,
+    "value": 64369221.0,
     "rule_breaks": 0,
-    "seconds": 3.635
+    "seconds": 2.79
    },
    "candidate": {
     "ok": true,
-    "value": 34256451.0,
+    "value": 33423272.0,
     "rule_breaks": 0,
-    "seconds": 4.077
+    "seconds": 3.113
    },
    "verdict": "ok"
   },
   {
-   "seed": 1041661655,
+   "seed": 529159384,
    "baseline": {
     "ok": true,
-    "value": 76478394.0,
+    "value": 83201952.0,
     "rule_breaks": 0,
-    "seconds": 3.05
+    "seconds": 3.11
    },
    "candidate": {
     "ok": true,
-    "value": 45316284.0,
+    "value": 41184028.0,
     "rule_breaks": 0,
-    "seconds": 3.568
+    "seconds": 3.756
    },
    "verdict": "ok"
   },
   {
-   "seed": 233387382,
+   "seed": 1695163465,
    "baseline": {
     "ok": true,
-    "value": 47510760.0,
+    "value": 58657507.0,
     "rule_breaks": 0,
-    "seconds": 2.937
+    "seconds": 3.331
    },
    "candidate": {
     "ok": true,
-    "value": 25420238.0,
+    "value": 34566821.0,
     "rule_breaks": 0,
-    "seconds": 4.645
+    "seconds": 4.302
    },
    "verdict": "ok"
   },
   {
-   "seed": 727983907,
+   "seed": 1097181767,
    "baseline": {
     "ok": true,
-    "value": 77469782.0,
+    "value": 79668857.0,
     "rule_breaks": 0,
-    "seconds": 3.989
+    "seconds": 3.393
    },
    "candidate": {
     "ok": true,
-    "value": 41050115.0,
+    "value": 48927953.0,
     "rule_breaks": 0,
-    "seconds": 4.163
+    "seconds": 4.02
    },
    "verdict": "ok"
   },
   {
-   "seed": 1119272855,
+   "seed": 1670847041,
    "baseline": {
     "ok": true,
-    "value": 70882550.0,
+    "value": 73333363.0,
     "rule_breaks": 0,
-    "seconds": 2.941
+    "seconds": 3.555
    },
    "candidate": {
     "ok": true,
-    "value": 39773513.0,
+    "value": 30911122.0,
     "rule_breaks": 0,
-    "seconds": 3.811
+    "seconds": 3.474
    },
    "verdict": "ok"
   },
   {
-   "seed": 1499901423,
+   "seed": 498166784,
    "baseline": {
     "ok": true,
-    "value": 53486486.0,
+    "value": 62378205.0,
     "rule_breaks": 0,
-    "seconds": 2.893
+    "seconds": 3.21
    },
    "candidate": {
     "ok": true,
-    "value": 29692409.0,
+    "value": 40485044.0,
     "rule_breaks": 0,
-    "seconds": 3.453
+    "seconds": 4.081
    },
    "verdict": "ok"
   },
   {
-   "seed": 898500604,
+   "seed": 1064529952,
    "baseline": {
     "ok": true,
-    "value": 67842908.0,
+    "value": 79157216.0,
     "rule_breaks": 0,
-    "seconds": 3.184
+    "seconds": 4.027
    },
    "candidate": {
     "ok": true,
-    "value": 30551941.0,
+    "value": 32906485.0,
     "rule_breaks": 0,
-    "seconds": 3.561
+    "seconds": 3.955
    },
    "verdict": "ok"
   },
   {
-   "seed": 1261475524,
+   "seed": 1930513212,
    "baseline": {
     "ok": true,
-    "value": 83793637.0,
+    "value": 80423334.0,
     "rule_breaks": 0,
-    "seconds": 3.335
+    "seconds": 3.408
    },
    "candidate": {
     "ok": true,
-    "value": 43429408.0,
+    "value": 39551276.0,
     "rule_breaks": 0,
-    "seconds": 3.923
+    "seconds": 3.828
    },
    "verdict": "ok"
   },
   {
-   "seed": 791035904,
+   "seed": 1644051846,
    "baseline": {
     "ok": true,
-    "value": 62229975.0,
+    "value": 64138228.0,
     "rule_breaks": 0,
-    "seconds": 3.112
+    "seconds": 3.091
    },
    "candidate": {
     "ok": true,
-    "value": 33474137.0,
+    "value": 31443808.0,
     "rule_breaks": 0,
-    "seconds": 3.314
+    "seconds": 3.57
    },
    "verdict": "ok"
   }

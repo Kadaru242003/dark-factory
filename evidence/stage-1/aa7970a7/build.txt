@@ -1,0 +1,41 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 249B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
+#4 resolve docker.io/library/python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 34.26kB done
+#5 DONE 0.0s
+
+#6 [2/4] WORKDIR /app
+#6 CACHED
+
+#7 [3/4] COPY versions.py weights.py planner_policy.py server.py /app/
+#7 CACHED
+
+#8 [4/4] RUN mkdir -p /data
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers done
+#9 exporting manifest sha256:2f7b0202cdd17f9b2836c3f9502d213f9828a99433b2b07618c7cbb6b1ca89b9 done
+#9 exporting config sha256:cdf9a2dfc8d2a8790f8cf8b9df471f282aea93c4c9393907a4e3ab29570b4a54 done
+#9 exporting attestation manifest sha256:961a7f5ea159845f38331390c5980a1802817e9c23993042ba89d7d739275c14 done
+#9 exporting manifest list sha256:c0476852b99cb7b8d25c8e2900033588a8d7f786cbc57e639034d1d5a1d13f37 done
+#9 naming to docker.io/library/df-stage-1:aa7970a7 done
+#9 unpacking to docker.io/library/df-stage-1:aa7970a7 done
+#9 DONE 0.0s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/wq4bf82y9yqn1n4l5nww5y798
