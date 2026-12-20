@@ -1,0 +1,12 @@
+diff --git a/stage-1/server.py b/stage-1/server.py
+--- a/stage-1/server.py
++++ b/stage-1/server.py
+@@ -463,7 +463,7 @@
+         return {"day": v_day(b["day"])}
+ 
+     def execute(d):
+-        if STATE.advs[aid]["exploited_day"] is not None:
++        if False:
+             raise Api(409, "already_exploited", "already exploited")
+         return ({"op": "exploited", "advisory_id": aid, "day": d["day"]},
+                 lambda: (200, {"advisory": adv_view(aid)}))

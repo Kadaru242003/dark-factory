@@ -1,0 +1,12 @@
+diff --git a/stage-1/server.py b/stage-1/server.py
+--- a/stage-1/server.py
++++ b/stage-1/server.py
+@@ -437,7 +437,7 @@
+                 "ranges": v_ranges(b["ranges"]), "severity": sev, "likelihood": lik, "day": v_day(b["day"])}
+ 
+     def execute(d):
+-        if d["advisory_id"] in STATE.advs:
++        if False:
+             raise Api(409, "already_exists", "advisory exists")
+         adv = {"advisory_id": d["advisory_id"], "package": d["package"], "ranges": d["ranges"],
+                "severity": d["severity"], "likelihood": d["likelihood"],

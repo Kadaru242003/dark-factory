@@ -1,0 +1,12 @@
+diff --git a/stage-1/server.py b/stage-1/server.py
+--- a/stage-1/server.py
++++ b/stage-1/server.py
+@@ -202,6 +202,8 @@
+             self._give(who, (e["role"], None) if e.get("role") else ("team", e["team_id"]), e["token"])
+         elif op == "plan":
+             self.plans[day] = {"day": day, "slots": e["slots"], "upgrades": e["upgrades"]}
++            for u in e["upgrades"]:
++                self.deps[u["deployment_id"]]["packages"][u["package"]] = u["version"]
+         else:
+             raise ValueError(op)
+         self.highest = max(self.highest, day)

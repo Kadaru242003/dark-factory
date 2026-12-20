@@ -1,0 +1,12 @@
+diff --git a/stage-1/server.py b/stage-1/server.py
+--- a/stage-1/server.py
++++ b/stage-1/server.py
+@@ -145,7 +145,7 @@
+     # -- exposures
+     def _match(self, adv, running):
+         v = running.get(adv["package"])
+-        return v is not None and in_any(parse_version(v), adv["ranges"])
++        return v is not None
+ 
+     def _open(self, dep_id, adv, day):
+         running = self.deps[dep_id]["packages"][adv["package"]]

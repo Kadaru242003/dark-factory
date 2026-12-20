@@ -1,0 +1,12 @@
+diff --git a/stage-1/server.py b/stage-1/server.py
+--- a/stage-1/server.py
++++ b/stage-1/server.py
+@@ -657,7 +657,7 @@
+     path, query = u.path, parse_qs(u.query, keep_blank_values=True)
+     segs = [s for s in path.split("/")[1:]]
+     if path == "/health" and method == "GET":
+-        return 200, {"status": "ok"}
++        return 503, {"status": "ok"}
+     if path.startswith("/_test/"):
+         if method == "POST" and path == "/_test/reset":
+             return test_reset(raw)

@@ -1,0 +1,12 @@
+diff --git a/stage-1/server.py b/stage-1/server.py
+--- a/stage-1/server.py
++++ b/stage-1/server.py
+@@ -193,7 +193,7 @@
+             self.recompute_dep(e["deployment_id"], day)
+         elif op == "change":
+             dep = self.deps[e["deployment_id"]]
+-            if "criticality" in e:
++            if False:
+                 dep["criticality"] = e["criticality"]
+             if "windows" in e:
+                 dep["windows"] = list(e["windows"])

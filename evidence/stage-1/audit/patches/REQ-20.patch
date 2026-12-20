@@ -1,0 +1,12 @@
+diff --git a/stage-1/server.py b/stage-1/server.py
+--- a/stage-1/server.py
++++ b/stage-1/server.py
+@@ -572,7 +572,7 @@
+ 
+ def ep_get_deployment(ident, dep_id):
+     d = STATE.deps.get(dep_id)
+-    if d is None or (ident[0] == "team" and d["team_id"] != ident[1]):
++    if d is None:
+         raise Api(404, "not_found", "unknown deployment")
+     return 200, {"deployment": STATE.dep_view(dep_id)}
+ 

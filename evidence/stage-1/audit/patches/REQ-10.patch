@@ -1,0 +1,12 @@
+diff --git a/stage-1/server.py b/stage-1/server.py
+--- a/stage-1/server.py
++++ b/stage-1/server.py
+@@ -392,7 +392,7 @@
+             raise Api(409, "idempotency_key_reuse", "key used for a different request")
+         return prev[2], prev[3]
+     try:
+-        if data["day"] < STATE.highest:
++        if data["day"] <= STATE.highest:
+             raise Api(409, "stale_time", "day is lower than the highest accepted day")
+         effect, respond = execute(data)
+         STATE.apply(effect)

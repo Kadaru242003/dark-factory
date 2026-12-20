@@ -1,0 +1,12 @@
+diff --git a/stage-1/server.py b/stage-1/server.py
+--- a/stage-1/server.py
++++ b/stage-1/server.py
+@@ -388,7 +388,7 @@
+     cb, mp = canon(body), method + " " + path
+     prev = STATE.idem.get((caller, key))
+     if prev is not None:
+-        if prev[0] != mp or prev[1] != cb:
++        if prev[0] != mp:
+             raise Api(409, "idempotency_key_reuse", "key used for a different request")
+         return prev[2], prev[3]
+     try:

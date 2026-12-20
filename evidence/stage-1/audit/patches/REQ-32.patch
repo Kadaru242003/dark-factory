@@ -1,0 +1,12 @@
+diff --git a/stage-1/weights.py b/stage-1/weights.py
+--- a/stage-1/weights.py
++++ b/stage-1/weights.py
+@@ -4,7 +4,7 @@
+ def weight(criticality, severity, exploited_day, fix_by, day):
+     w = criticality * severity
+     if exploited_day is not None and exploited_day <= day:
+-        w *= 10
++        w *= 9
+     if day > fix_by:
+         w *= 5
+     return w

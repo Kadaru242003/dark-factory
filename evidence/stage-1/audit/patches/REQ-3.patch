@@ -1,0 +1,12 @@
+diff --git a/stage-1/planner_policy.py b/stage-1/planner_policy.py
+--- a/stage-1/planner_policy.py
++++ b/stage-1/planner_policy.py
+@@ -61,7 +61,7 @@
+         return []
+     by_pair = {}
+     for e in exposures or ():
+-        if day % 7 in deployments[e["deployment_id"]]["windows"]:
++        if True:
+             by_pair.setdefault((e["deployment_id"], e["package"]), []).append(e)
+     items = []
+     for (dep_id, pkg), exps in by_pair.items():

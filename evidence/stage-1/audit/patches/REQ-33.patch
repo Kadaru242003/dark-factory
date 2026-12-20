@@ -1,0 +1,12 @@
+diff --git a/stage-1/planner_policy.py b/stage-1/planner_policy.py
+--- a/stage-1/planner_policy.py
++++ b/stage-1/planner_policy.py
+@@ -85,7 +85,7 @@
+                          for a in others if in_any(pv, a["ranges"]))
+             cands.append((closed - opened, pv, v))
+         if cands:
+-            top = max(c[0] for c in cands)
++            top = min(c[0] for c in cands)
+             ties = sorted(c for c in cands if c[0] == top)
+             pick = ties[len(ties) // 2]
+             best = ((pick[0], pick[1]), pick[2])

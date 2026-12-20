@@ -1,0 +1,12 @@
+diff --git a/stage-1/planner_policy.py b/stage-1/planner_policy.py
+--- a/stage-1/planner_policy.py
++++ b/stage-1/planner_policy.py
+@@ -75,7 +75,7 @@
+             pv = parse(v)
+             if pv <= run:
+                 continue
+-            closing = [e for e in exps if not in_any(pv, advisories[e["advisory_id"]]["ranges"])]
++            closing = [e for e in exps if in_any(pv, advisories[e["advisory_id"]]["ranges"])]
+             if not closing:
+                 continue
+             closed = sum(weight(crit, advisories[e["advisory_id"]]["severity"],

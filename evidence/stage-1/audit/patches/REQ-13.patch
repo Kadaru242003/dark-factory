@@ -1,0 +1,12 @@
+diff --git a/stage-1/versions.py b/stage-1/versions.py
+--- a/stage-1/versions.py
++++ b/stage-1/versions.py
+@@ -21,7 +21,7 @@
+     lo, hi = rng["introduced"], rng["fixed"]
+     if lo is not None and version < parse(lo):
+         return False
+-    if hi is not None and version >= parse(hi):
++    if hi is not None and version > parse(hi):
+         return False
+     return True
+ 

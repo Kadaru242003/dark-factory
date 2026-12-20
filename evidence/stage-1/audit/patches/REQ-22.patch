@@ -1,0 +1,12 @@
+diff --git a/stage-1/server.py b/stage-1/server.py
+--- a/stage-1/server.py
++++ b/stage-1/server.py
+@@ -420,7 +420,7 @@
+         return {"package": v_pkg(b["package"]), "version": v_ver(b["version"]), "day": v_day(b["day"])}
+ 
+     def execute(d):
+-        if d["version"] in STATE.releases.get(d["package"], {}):
++        if False:
+             raise Api(409, "already_released", "already released")
+         return ({"op": "release", **d},
+                 lambda: (201, {"release": {"package": d["package"], "version": d["version"], "day": d["day"]}}))

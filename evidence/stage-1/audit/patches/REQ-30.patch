@@ -1,0 +1,12 @@
+diff --git a/stage-1/server.py b/stage-1/server.py
+--- a/stage-1/server.py
++++ b/stage-1/server.py
+@@ -561,7 +561,7 @@
+         return {"day": v_day(b["day"]), "slots": b["slots"]}
+ 
+     def execute(d):
+-        if d["day"] in STATE.plans:
++        if False:
+             raise Api(409, "already_planned", "day already planned")
+         chosen = select_plan(d["day"], d["slots"], *plan_inputs())
+         ups = [{"deployment_id": a, "package": b, "version": c} for a, b, c in chosen]

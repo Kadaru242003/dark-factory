@@ -1,0 +1,12 @@
+diff --git a/stage-1/server.py b/stage-1/server.py
+--- a/stage-1/server.py
++++ b/stage-1/server.py
+@@ -679,7 +679,7 @@
+     elif method == "POST" and path == "/plans":
+         roles, handler = ("ops",), lambda i: ep_plan(i, headers, raw)
+     elif method == "GET" and path == "/summary":
+-        roles, handler = ("ops",), lambda i: ep_summary()
++        roles, handler = ("ops", "scanner"), lambda i: ep_summary()
+     elif method == "GET" and path == "/exposures":
+         roles, handler = ("team", "ops"), lambda i: ep_exposures(i, query)
+     elif n == 3 and segs[0] == "advisories" and segs[2] == "exploited" and method == "POST":

@@ -1,0 +1,12 @@
+diff --git a/stage-1/server.py b/stage-1/server.py
+--- a/stage-1/server.py
++++ b/stage-1/server.py
+@@ -30,7 +30,7 @@
+ 
+ 
+ def is_int(x):
+-    return type(x) is int
++    return isinstance(x, int)
+ 
+ 
+ def need_keys(obj, required, optional=()):

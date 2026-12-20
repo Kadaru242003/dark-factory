@@ -1,0 +1,11 @@
+diff --git a/stage-1/server.py b/stage-1/server.py
+--- a/stage-1/server.py
++++ b/stage-1/server.py
+@@ -166,6 +166,7 @@
+                 del cur[aid]
+             else:
+                 cur[aid]["version"] = dep["packages"][cur[aid]["package"]]
++                cur[aid]["fix_by"] = day + sev_window(self.advs[aid]["severity"])
+         for aid in want:
+             if aid not in cur:
+                 self._open(dep_id, self.advs[aid], day)

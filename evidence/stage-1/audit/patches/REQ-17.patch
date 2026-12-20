@@ -1,0 +1,15 @@
+diff --git a/stage-1/server.py b/stage-1/server.py
+--- a/stage-1/server.py
++++ b/stage-1/server.py
+@@ -380,10 +380,10 @@
+ def write_flow(ident, method, path, headers, raw, validator, execute):
+     """Common flow for state-changing posts: body, key, repeat, stale, state."""
+     body = parse_body(raw)
+-    data = validator(body)
+     key = headers.get("Idempotency-Key")
+     if key is None or not 1 <= len(key) <= 200 or any(ord(c) < 32 or ord(c) == 127 for c in key):
+         raise bad("Idempotency-Key")
++    data = validator(body)
+     caller = ident[0] if ident[0] != "team" else "team:" + ident[1]
+     cb, mp = canon(body), method + " " + path
+     prev = STATE.idem.get((caller, key))

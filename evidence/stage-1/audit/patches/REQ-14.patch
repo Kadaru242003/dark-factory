@@ -1,0 +1,12 @@
+diff --git a/stage-1/server.py b/stage-1/server.py
+--- a/stage-1/server.py
++++ b/stage-1/server.py
+@@ -12,7 +12,7 @@
+ from planner_policy import select_plan
+ from weights import weight
+ 
+-PKG_RE = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
++PKG_RE = re.compile(r"[a-z0-9][a-z0-9-]{0,64}")
+ ID_RE = re.compile(r"[A-Za-z0-9_.:-]{1,64}")
+ DATA_DIR = os.environ.get("DATA_DIR", "/data")
+ JOURNAL = os.path.join(DATA_DIR, "journal.jsonl")

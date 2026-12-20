@@ -1,0 +1,13 @@
+diff --git a/stage-1/server.py b/stage-1/server.py
+--- a/stage-1/server.py
++++ b/stage-1/server.py
+@@ -625,7 +625,9 @@
+     cfg = validate_reset(b)
+     ent = {"kind": "reset", "config": cfg}
+     write_journal([ent])
++    _old = STATE
+     STATE = State(cfg)
++    STATE.highest = _old.highest if _old else 0
+     return 204, None
+ 
+ 

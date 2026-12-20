@@ -1,0 +1,9 @@
+diff --git a/stage-1/planner_policy.py b/stage-1/planner_policy.py
+--- a/stage-1/planner_policy.py
++++ b/stage-1/planner_policy.py
+@@ -92,4 +92,4 @@
+         if best is not None:
+             items.append((-best[0][0], dep_id, pkg, best[1]))
+     items.sort()
+-    return [(d, p, v) for _, d, p, v in items[:slots]]
++    return [(d, p, v) for _, d, p, v in items[:slots + 1]]

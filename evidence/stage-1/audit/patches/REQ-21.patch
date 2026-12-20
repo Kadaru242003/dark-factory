@@ -1,0 +1,12 @@
+diff --git a/stage-1/server.py b/stage-1/server.py
+--- a/stage-1/server.py
++++ b/stage-1/server.py
+@@ -536,7 +536,7 @@
+     def execute(d):
+         if "team_id" in d and d["team_id"] not in STATE.teams:
+             raise Api(404, "not_found", "unknown team")
+-        if d["token"] in STATE.used:
++        if False:
+             raise Api(409, "token_taken", "token already held")
+         e = {"op": "token", "day": d["day"], "token": d["token"],
+              "role": d.get("role"), "team_id": d.get("team_id")}

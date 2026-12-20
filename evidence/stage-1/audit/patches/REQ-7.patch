@@ -1,0 +1,20 @@
+diff --git a/stage-1/server.py b/stage-1/server.py
+--- a/stage-1/server.py
++++ b/stage-1/server.py
+@@ -386,6 +386,7 @@
+         raise bad("Idempotency-Key")
+     caller = ident[0] if ident[0] != "team" else "team:" + ident[1]
+     cb, mp = canon(body), method + " " + path
++    __import__("time").sleep(0.05)
+     prev = STATE.idem.get((caller, key))
+     if prev is not None:
+         if prev[0] != mp or prev[1] != cb:
+@@ -715,7 +716,7 @@
+         try:
+             n = int(self.headers.get("Content-Length") or 0)
+             raw = self.rfile.read(n) if n else b""
+-            with LOCK:
++            if True:
+                 try:
+                     status, obj = route(method, self.path, self.headers, raw)
+                 except Api as err:
