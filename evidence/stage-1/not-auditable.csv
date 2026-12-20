@@ -1,0 +1,3 @@
+requirement,reason
+REQ-8,"Dockerfile/RUN.md and the PORT, start-time and no-network checks cannot be broken by a single product-code patch in a way the spec tests name; verifier records the PORT and no-network results in evidence/stage-1/83334595/summary.json."
+REQ-9,"Persistence across a kill with no shutdown is visible only after a container restart; no spec test is named for it. Verifier records kill -9 restart evidence in evidence/stage-1/verifier/req9-restart-83334595.txt."

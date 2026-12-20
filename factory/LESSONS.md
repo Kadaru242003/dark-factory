@@ -5,3 +5,6 @@ One line per lesson, added by the auditor after each VERIFY FAIL or missed fault
 
 - A field the specification calls an integer rejects a whole-number float such as 3.0 with the specified validation error, unless the specification explicitly accepts floats; the tester covers this from round one.
 - A requirement visible only after restart or with a non-default port is recorded in not-auditable.csv in round one with that reason; the verifier records the PORT check and kill-and-restart evidence in the round evidence.
+- When a rule orders several checks, test a request that fails two of them at once, so the first failing check in the stated order is the one returned.
+- A concurrency rule needs a test that sends identical requests at the same time and counts the effects, not only one request at a time.
+- An integrity check on imported data needs a test with a tampered document, so skipping the check is detected.
