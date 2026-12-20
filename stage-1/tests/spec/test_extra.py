@@ -128,7 +128,7 @@ class Req7More(Base):
                     self.assertIn(rs[0][0], (200, 201), (i, rs[0]))
         # one token, one plan, one advisory: second creation attempts conflict
         self.assertErr(plan(2, 3), 409, "already_planned")
-        self.assertErr(advisory("A2", "libz", [rng(None, None)], 50, 1, 0), 409, "already_exists")
+        self.assertErr(advisory("A2", "libz", [rng(None, None)], 50, 1, 2), 409, "already_exists")
 
     def test_req_7_concurrent_token_same_key_one_token(self):
         rs = par(lambda i: call("POST", "/tokens", {"team_id": "t1", "token": "nt", "day": 0}, OPS, "tk"), 20)
