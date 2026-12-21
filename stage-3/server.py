@@ -153,7 +153,8 @@ class State:
             self.deps[d["deployment_id"]] = {
                 "team_id": d["team_id"], "criticality": d["criticality"],
                 "windows": list(d["windows"]), "packages": {}, "last_scan_day": None,
-                "freezes": []}
+                "freezes": [], "pkg_hist": [(-1, {}, None)],
+                "ch_hist": [(-1, d["criticality"], list(d["windows"]))]}
         self.releases = {}        # (eco, pkg) -> {version key: (version text, day)}
         self.yanked = set()       # (eco, pkg, version key)
         self.advs = {}
@@ -161,8 +162,9 @@ class State:
         self.exp = {}             # dep -> {adv: exposure}
         self.plans = {}
         self.highest = 0
-        self.log = []             # every applied effect, in order (for reading the past)
-        self.hist = (0, {})
+        self.xhist = []           # every exposure that ever opened (for reading the past)
+        self.xcache = (0, {})
+        self.nops = 0
         self.floor = 0            # lowest as_of that can be read (raised by a stage-2 import)
         self.idem = {}            # (caller, key) -> (method+path, canon, status, resp)
 
@@ -182,10 +184,13 @@ class State:
 
     def _open(self, dep_id, adv, day):
         running = self.deps[dep_id]["packages"][(adv["ecosystem"], adv["package"])]
-        self.exp.setdefault(dep_id, {})[adv["advisory_id"]] = {
+        inst = {
             "deployment_id": dep_id, "advisory_id": adv["advisory_id"],
             "ecosystem": adv["ecosystem"], "package": adv["package"],
-            "version": running, "opened_day": day, "fix_by": day + sev_window(adv["severity"])}
+            "version": running, "opened_day": day, "fix_by": day + sev_window(adv["severity"]),
+            "vers": [(day, running)], "closed_day": None}
+        self.exp.setdefault(dep_id, {})[adv["advisory_id"]] = inst
+        self.xhist.append(inst)
 
     def recompute_dep(self, dep_id, day):
         dep = self.deps[dep_id]
@@ -197,9 +202,12 @@ class State:
                     want.add(aid)
         for aid in list(cur):
             if aid not in want:
-                del cur[aid]
+                cur.pop(aid)["closed_day"] = day
             else:
-                cur[aid]["version"] = dep["packages"][(cur[aid]["ecosystem"], cur[aid]["package"])]
+                v = dep["packages"][(cur[aid]["ecosystem"], cur[aid]["package"])]
+                if v != cur[aid]["version"]:
+                    cur[aid]["version"] = v
+                    cur[aid]["vers"].append((day, v))
         for aid in want:
             if aid not in cur:
                 self._open(dep_id, self.advs[aid], day)
@@ -209,7 +217,7 @@ class State:
     # -- effects (shared by live requests and journal replay)
     def apply(self, e):
         op, day = e["op"], e["day"]
-        self.log.append(e)
+        self.nops += 1
         if op == "release":
             eco = e.get("ecosystem", "plain")
             self.releases.setdefault((eco, e["package"]), {})[versions.key(eco, e["version"])] = (
@@ -233,6 +241,7 @@ class State:
             dep = self.deps[e["deployment_id"]]
             dep["packages"] = {(p.get("ecosystem", "plain"), p["package"]): p["version"] for p in e["packages"]}
             dep["last_scan_day"] = day
+            dep["pkg_hist"].append((day, dict(dep["packages"]), day))
             self.recompute_dep(e["deployment_id"], day)
         elif op == "change":
             dep = self.deps[e["deployment_id"]]
@@ -240,6 +249,7 @@ class State:
                 dep["criticality"] = e["criticality"]
             if "windows" in e:
                 dep["windows"] = list(e["windows"])
+            dep["ch_hist"].append((day, dep["criticality"], list(dep["windows"])))
         elif op == "token":
             who = e["role"] if e.get("role") else "team:" + e["team_id"]
             self._give(who, (e["role"], None) if e.get("role") else ("team", e["team_id"]), e["token"])
@@ -249,29 +259,37 @@ class State:
             raise ValueError(op)
         self.highest = max(self.highest, day)
 
-    # -- views
-    def dep_view(self, dep_id):
+    # -- views (day None: now; otherwise as the fleet stood at the end of that day)
+    def dep_at(self, dep_id, day=None):
         d = self.deps[dep_id]
-        return {"deployment_id": dep_id, "team_id": d["team_id"], "criticality": d["criticality"],
-                "windows": d["windows"],
-                "packages": [{"ecosystem": p[0], "package": p[1], "version": d["packages"][p]}
-                             for p in sorted(d["packages"])],
-                "last_scan_day": d["last_scan_day"]}
+        if day is None:
+            return d["criticality"], d["windows"], d["packages"], d["last_scan_day"]
+        crit, windows = next((c, w) for dd, c, w in reversed(d["ch_hist"]) if dd <= day)
+        _, pk, scan = next(h for h in reversed(d["pkg_hist"]) if h[0] <= day)
+        return crit, windows, pk, scan
 
-    def requires_of(self, eco, name, version):
+    def dep_view(self, dep_id, day=None):
+        d = self.deps[dep_id]
+        crit, windows, pk, scan = self.dep_at(dep_id, day)
+        return {"deployment_id": dep_id, "team_id": d["team_id"], "criticality": crit,
+                "windows": windows,
+                "packages": [{"ecosystem": p[0], "package": p[1], "version": pk[p]} for p in sorted(pk)],
+                "last_scan_day": scan}
+
+    def requires_of(self, eco, name, version, day=None):
         rel = self.releases.get((eco, name))
         if rel is None:
             return ()
         r = rel.get(versions.key(eco, version))
-        return r[2] if r else ()
+        return r[2] if r and (day is None or r[1] <= day) else ()
 
-    def via(self, dep_id, cache):
+    def via(self, dep_id, cache, day=None):
         """{package pair: sorted list of top-level package names reaching it} for the deployment."""
         got = cache.get(dep_id)
         if got is not None:
             return got
-        pk = self.deps[dep_id]["packages"]
-        edges = {p: [(p[0], r["package"]) for r in self.requires_of(p[0], p[1], v)
+        pk = self.dep_at(dep_id, day)[2]
+        edges = {p: [(p[0], r["package"]) for r in self.requires_of(p[0], p[1], v, day)
                      if (p[0], r["package"]) in pk] for p, v in pk.items()}
         required = {q for qs in edges.values() for q in qs}
         reach = {}
@@ -289,33 +307,33 @@ class State:
 
     def exp_view(self, e, day=None, cache=None):
         adv = self.advs[e["advisory_id"]]
-        if day is None:
-            day = self.highest
+        today = self.highest if day is None else day
         if cache is None:
             cache = {}
-        v = self.via(e["deployment_id"], cache).get((e["ecosystem"], e["package"]), [])
+        v = self.via(e["deployment_id"], cache, day).get((e["ecosystem"], e["package"]), [])
         return {"deployment_id": e["deployment_id"], "advisory_id": e["advisory_id"],
                 "ecosystem": e["ecosystem"], "package": e["package"], "version": e["version"], "opened_day": e["opened_day"],
                 "fix_by": e["fix_by"], "via": v,
-                "exploited": adv["exploited_day"] is not None and adv["exploited_day"] <= day,
-                "overdue": day > e["fix_by"]}
+                "exploited": adv["exploited_day"] is not None and adv["exploited_day"] <= today,
+                "overdue": today > e["fix_by"]}
 
-    def at(self, as_of):
-        """The state at the end of day as_of (cached replay of the effects up to it)."""
-        if as_of >= self.highest:
-            return self
-        if self.hist[0] != len(self.log):
-            self.hist = (len(self.log), {})
-        cache = self.hist[1]
-        if as_of not in cache:
-            st = State(self.cfg)
-            for e in self.log:
-                if e["day"] <= as_of:
-                    st.apply(e)
-            if len(cache) >= 6:
+    def exposures_at(self, day=None):
+        """Open exposures at the end of `day` (None: now), in deployment and advisory order."""
+        if day is None or day >= self.highest:
+            return self.all_exposures()
+        if self.xcache[0] != self.nops:
+            self.xcache = (self.nops, {})
+        cache = self.xcache[1]
+        if day not in cache:
+            out = []
+            for x in self.xhist:
+                if x["opened_day"] <= day and (x["closed_day"] is None or x["closed_day"] > day):
+                    out.append({**x, "version": next(v for d, v in reversed(x["vers"]) if d <= day)})
+            out.sort(key=lambda x: (x["deployment_id"], x["advisory_id"]))
+            if len(cache) >= 8:
                 cache.pop(next(iter(cache)))
-            cache[as_of] = st
-        return cache[as_of]
+            cache[day] = out
+        return cache[day]
 
     def all_exposures(self):
         out = []
@@ -325,8 +343,8 @@ class State:
         return out
 
     def weight(self, e, day):
-        adv, dep = self.advs[e["advisory_id"]], self.deps[e["deployment_id"]]
-        return weight(dep["criticality"], adv["severity"], adv["exploited_day"], e["fix_by"], day)
+        adv = self.advs[e["advisory_id"]]
+        return weight(self.dep_at(e["deployment_id"], day)[0], adv["severity"], adv["exploited_day"], e["fix_by"], day)
 
 
 STATE = None
@@ -747,20 +765,20 @@ def ep_plan(ident, headers, raw):
 
 
 def v_as_of(query):
-    """The state to read: STATE itself, or its replay at the end of day as_of."""
+    """The day to read as (None: the present), validated against what can be read back."""
     if "as_of" not in query:
-        return STATE
+        return None
     s = query["as_of"][0]
     if not re.fullmatch(r"[0-9]{1,9}", s) or not STATE.floor <= int(s) <= STATE.highest:
         raise bad("as_of")
-    return STATE.at(int(s))
+    return int(s)
 
 
 def ep_get_deployment(ident, dep_id, query):
     d = STATE.deps.get(dep_id)
     if d is None or (ident[0] == "team" and d["team_id"] != ident[1]):
         raise Api(404, "not_found", "unknown deployment")
-    return 200, {"deployment": v_as_of(query).dep_view(dep_id)}
+    return 200, {"deployment": STATE.dep_view(dep_id, v_as_of(query))}
 
 
 def ep_exposures(ident, query):
@@ -787,9 +805,9 @@ def ep_exposures(ident, query):
         if len(parts) != 2 or not ID_RE.fullmatch(parts[0]) or not ID_RE.fullmatch(parts[1]):
             raise bad("after")
         after = (parts[0], parts[1])
-    st = v_as_of(query)
+    day = v_as_of(query)
     rows = []
-    for e in st.all_exposures():
+    for e in STATE.exposures_at(day):
         if dep_id is not None and e["deployment_id"] != dep_id:
             continue
         if ident[0] == "team" and STATE.deps[e["deployment_id"]]["team_id"] != ident[1]:
@@ -802,14 +820,16 @@ def ep_exposures(ident, query):
         if len(rows) > limit:
             break
     cache = {}
-    return 200, {"exposures": [st.exp_view(e, st.highest if "as_of" not in query else int(query["as_of"][0]), cache)
+    return 200, {"exposures": [STATE.exp_view(e, day, cache)
                                for e in rows[:limit]], "has_more": len(rows) > limit}
 
 
 def ep_summary(query):
-    st = v_as_of(query)
-    day = int(query["as_of"][0]) if "as_of" in query else STATE.highest
-    exps = st.all_exposures()
+    st = STATE
+    day = v_as_of(query)
+    exps = st.exposures_at(day)
+    if day is None:
+        day = st.highest
     return 200, {"day": day, "open_exposures": len(exps),
                  "overdue": sum(1 for e in exps if day > e["fix_by"]),
                  "exploited_open": sum(1 for e in exps if st.advs[e["advisory_id"]]["exploited_day"] is not None
