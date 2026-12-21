@@ -1,5 +1,5 @@
 import os,sys,copy
-os.environ["BASE_URL"]="http://127.0.0.1:9112"
+os.environ["BASE_URL"]="http://127.0.0.1:9231"
 sys.path.insert(0,"/Users/kadaru/sf-final/band-work/judged-20261221/stage-3/tests/spec")
 from test_policy3 import *
 seed=int(sys.argv[1]); slots=3

@@ -266,6 +266,11 @@ def _cands_for(d, taken, rem):
     return out
 
 
+def _subsets(u):
+    n = len(u)
+    return [frozenset(u[i] for i in range(n) if m >> i & 1) for m in range(1, 1 << n)]
+
+
 def select_plan(day, slots, deployments, advisories, releases, exposures, frozen, vkey,
                 requires=None):
     if slots <= 0:
@@ -315,8 +320,8 @@ def select_plan(day, slots, deployments, advisories, releases, exposures, frozen
                         free[c[2]] = c
                 elif n <= rem:
                     entries.append((c, u, n))
-                    if n == 1 and u[0][0] != "P" and c[0] > 0:
-                        b = bonus.setdefault(u[0], {})
+                    if n <= 3 and c[0] > 0 and all(g[0] != "P" for g in u):
+                        b = bonus.setdefault(frozenset(u), {})
                         if c[0] > b.get(c[2], 0):
                             b[c[2]] = c[0]
         if free:
@@ -329,15 +334,20 @@ def select_plan(day, slots, deployments, advisories, releases, exposures, frozen
             scored = []
             for c, u, n in entries:
                 v = c[0]
-                for g in u:
-                    b = bonus.get(g)
-                    if b:
-                        v += sum(b.values()) - b.get(c[2], 0)
+                if bonus and n <= 3 and all(g[0] != "P" for g in u):
+                    best_of = {}
+                    for sub in _subsets(u):
+                        for dep_id, g in bonus.get(sub, {}).items():
+                            if dep_id != c[2] and g > best_of.get(dep_id, 0):
+                                best_of[dep_id] = g
+                    v += sum(best_of.values())
                 scored.append((v, n, c))
             pos = [s for s in scored if s[0] > 0]
             if pos:
                 best = max(round(s[0] / s[1], 6) for s in pos)
                 ties = [s for s in pos if round(s[0] / s[1], 6) == best]
+                fewest = min(len(s[2][1]) for s in ties)
+                ties = [s for s in ties if len(s[2][1]) == fewest]
                 sig = min(tuple(p for p, _k, _t in s[2][1]) for s in ties)
                 ties = sorted((s for s in ties if tuple(p for p, _k, _t in s[2][1]) == sig),
                               key=lambda s: (tuple(k for _p, k, _t in s[2][1]), s[2][2]))
