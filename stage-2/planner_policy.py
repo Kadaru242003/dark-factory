@@ -128,7 +128,7 @@ def select_plan(day, slots, deployments, advisories, releases, exposures, frozen
                          for a in others if _covered(vk, eco, k, a["ranges"]))
             gk = (pkg, vi, (dep_id, pkg) if eco == "plain" else None)
             groups.setdefault(gk, {})[(dep_id, pkg)] = (closed - opened, t)
-    assigned, out, used = set(), [], 0
+    assigned, out, used, taken = set(), [], 0, set()
 
     def marginal(gk):
         gains = [g for pair, (g, _) in groups[gk].items() if pair not in assigned]
@@ -173,5 +173,10 @@ def select_plan(day, slots, deployments, advisories, releases, exposures, frozen
         for pair, _g, t in pos:
             assigned.add(pair)
             out.append((pair[0], pair[1], t))
-        used += 1
+        if pick[4] not in taken:
+            taken.add(pick[4])
+            used += 1
+        left = marginal(pick[4])
+        if left is not None:      # members with no gain stay candidates (rule 4)
+            heapq.heappush(heap, (-left, pick[1], pick[2], pick[3], pick[4]))
     return out
