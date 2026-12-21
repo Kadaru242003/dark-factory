@@ -45,3 +45,9 @@ REQ-30 and REQ-31 are caught by the stronger faults in round 2, but their first 
 | REQ-32 | umbrella requirement | not auditable (see not-auditable.csv) |
 
 Open for the tester: REQ-30 (a test that only checks summary values are not visible passes when the panel is shown with empty values) and REQ-31 (a tie-break change that leaves the 10-seed loss at or below the starting policy passes the existing comparison).
+
+## Round 3 at candidate acb7b30 (tests only over 3de4048)
+
+Batch: evidence/stage-2/audit/batch-3-acb7b30.log. Summary: BATCH acb7b306: 31 faults: caught 31. The base check
+passed at acb7b306. REQ-30 and REQ-31 are now caught by their original patches, so the stronger tests are verified.
+Not auditable: REQ-32. Ledger rows for acb7b306 are at the end of evidence/stage-2/faults.csv.

@@ -1,0 +1,37 @@
+== clean clone of acb7b30608fccb3f5144ba97ebd5377a5bc0b2ba
+Note: switching to 'acb7b30608fccb3f5144ba97ebd5377a5bc0b2ba'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+== build df-stage-2:acb7b306 (network allowed only while building, as in a normal image build)
+== run with no outbound network, 2 CPUs, 2g, PORT env unset (default port 8080)
+service answered
+== spec tests (written from the spec, black box over HTTP)
+
+----------------------------------------------------------------------
+Ran 294 tests in 12.798s
+
+OK
+== browser tests in df-harness-runner
+
+----------------------------------------------------------------------
+Ran 19 tests in 6.449s
+
+OK
+== PORT check: same image with PORT=18081
+port_env: pass
+evidence: /var/folders/yv/0gh223x97bj90bsdcdhqrzjr0000gn/T//df-fault.btIEP8/base-out/summary.json
+RESULT: all checks passed for stage 2 at acb7b306

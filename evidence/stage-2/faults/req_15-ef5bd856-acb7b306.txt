@@ -1,0 +1,37 @@
+== clean clone of dba799a7d6f6933906c33a5ad241998869b45c4c
+Note: switching to 'dba799a7d6f6933906c33a5ad241998869b45c4c'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+== build df-stage-2:dba799a7 (network allowed only while building, as in a normal image build)
+== run with no outbound network, 2 CPUs, 2g, PORT env unset (default port 8080)
+service answered
+== spec tests (written from the spec, black box over HTTP)
+
+----------------------------------------------------------------------
+Ran 294 tests in 17.146s
+
+FAILED (failures=2)
+== browser tests in df-harness-runner
+
+----------------------------------------------------------------------
+Ran 19 tests in 7.397s
+
+OK
+== PORT check: same image with PORT=18081
+port_env: pass
+evidence: /var/folders/yv/0gh223x97bj90bsdcdhqrzjr0000gn/T//df-fault.7TI2xc/out/summary.json
+RESULT: checks failed for stage 2 at dba799a7
