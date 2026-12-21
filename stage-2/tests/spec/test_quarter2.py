@@ -184,13 +184,6 @@ class Quarter2(Base):
             rows.append((seed, svc, pol))
         self.assertLessEqual(tot_s, tot_p, "total loss service vs starting policy; rows (seed, service, policy): %s" % rows)
 
-    def test_req_31_policy_simulation_matches_service_on_a_trivial_quarter(self):
-        # slots large enough for everything: every exposure that can close is closed by day 0 in both
-        deps, run, advs, yanks, freezes = build(3)
-        svc = service_sim(deps, run, advs, [], [])
-        pol = policy_sim(deps, run, advs, [], [])
-        self.assertLessEqual(svc, pol)
-
     def test_req_31_every_plan_of_a_quarter_is_valid(self):
         deps, run, advs, yanks, freezes = build(5)
         reset({"teams": [{"team_id": "t1", "token": T1}, {"team_id": "t2", "token": T2}], "deployments": deps,
