@@ -1,0 +1,24 @@
+test_req_21_s2_24_dashboard_is_public_and_a_token_in_the_url_is_not_needed (test_dashboard.Dash.test_req_21_s2_24_dashboard_is_public_and_a_token_in_the_url_is_not_needed) ... ok
+test_req_21_s2_24_served_without_token_and_loads_nothing_elsewhere (test_dashboard.Dash.test_req_21_s2_24_served_without_token_and_loads_nothing_elsewhere) ... ok
+test_req_21_s2_25_controls_exist_and_error_hidden_at_first (test_dashboard.Dash.test_req_21_s2_25_controls_exist_and_error_hidden_at_first) ... ok
+test_req_21_s2_25_error_clears_after_a_good_token_and_fleet_clears_after_a_bad_one (test_dashboard.Dash.test_req_21_s2_25_error_clears_after_a_good_token_and_fleet_clears_after_a_bad_one) ... ok
+test_req_21_s2_25_ops_token_shows_fleet_and_no_error (test_dashboard.Dash.test_req_21_s2_25_ops_token_shows_fleet_and_no_error) ... ok
+test_req_21_s2_25_refresh_after_token_rotation_is_an_error (test_dashboard.Dash.test_req_21_s2_25_refresh_after_token_rotation_is_an_error) ... ok
+test_req_21_s2_25_refresh_reads_again_keeping_token_and_filter (test_dashboard.Dash.test_req_21_s2_25_refresh_reads_again_keeping_token_and_filter) ... ok
+test_req_21_s2_25_wrong_token_shows_error_and_no_fleet (test_dashboard.Dash.test_req_21_s2_25_wrong_token_shows_error_and_no_fleet) ... ok
+test_req_21_s2_26_summary_fields_match_the_api (test_dashboard.Dash.test_req_21_s2_26_summary_fields_match_the_api) ... ok
+test_req_21_s2_26_zero_values_and_empty_fleet (test_dashboard.Dash.test_req_21_s2_26_zero_values_and_empty_fleet) ... ok
+test_req_21_s2_27_ecosystem_select_options_and_filtering (test_dashboard.Dash.test_req_21_s2_27_ecosystem_select_options_and_filtering) ... ok
+test_req_21_s2_28_exactly_fifty_and_fifty_one (test_dashboard.Dash.test_req_21_s2_28_exactly_fifty_and_fifty_one) ... ok
+test_req_21_s2_28_first_fifty_rows_in_api_order (test_dashboard.Dash.test_req_21_s2_28_first_fifty_rows_in_api_order) ... ok
+test_req_21_s2_29_ids_with_special_characters (test_dashboard.Dash.test_req_21_s2_29_ids_with_special_characters) ... ok
+test_req_21_s2_29_row_cells (test_dashboard.Dash.test_req_21_s2_29_row_cells) ... ok
+test_req_21_s2_29_version_text_as_the_scan_wrote_it (test_dashboard.Dash.test_req_21_s2_29_version_text_as_the_scan_wrote_it) ... ok
+test_req_21_s2_30_nothing_visible_before_open (test_dashboard.Dash.test_req_21_s2_30_nothing_visible_before_open) ... ok
+test_req_21_s2_30_refresh_before_open_shows_nothing (test_dashboard.Dash.test_req_21_s2_30_refresh_before_open_shows_nothing) ... ok
+test_req_21_s2_30_the_check_sees_the_panel_once_opened (test_dashboard.Dash.test_req_21_s2_30_the_check_sees_the_panel_once_opened) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 7.077s
+
+OK

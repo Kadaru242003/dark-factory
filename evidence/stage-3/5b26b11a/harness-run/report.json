@@ -1,0 +1,120 @@
+{
+  "revision": "5b26b11a99d0a6de141f06ad1655e2cab26e22d3",
+  "track": "exposure",
+  "stages": {
+    "1": "pass",
+    "2": "pass",
+    "3": "pass"
+  },
+  "highest_contiguous": 3,
+  "started_at": "2026-12-21T09:24:26.299356+00:00",
+  "finished_at": "2026-12-21T09:24:50.380126+00:00",
+  "schema_version": 2,
+  "run_id": "87c7b65c04bc4c53aa040a75e6b32a21",
+  "mode": "isolated",
+  "provenance": "working-tree",
+  "state": "completed",
+  "pytest_args": [],
+  "suite_digest": "70112a7789b7a5dadcb54dfa8b40fbf307b6c440e65cf6664b4f4a662a3dc004",
+  "suite_digests": {
+    "1": "1cf6c8014529136faaf13d7338ca00ae81ae16df5b0d64e971c86230c047e119",
+    "2": "46ab40095fb0473344d709afc80abc6e7a7bdb0c1a80a4bc3ffb712b5af67d89",
+    "3": "5f845ed16ddf9e455f36e5dba90aff3c3a35c07cd1d8578d3a7b07960e8d10f8"
+  },
+  "checks": {
+    "1": {
+      "collected": 8,
+      "passed": 8,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "xfailed": 0,
+      "leaks": 0,
+      "fabrications": 0,
+      "economy": null,
+      "files": {
+        "stage_1/test_sample.py": {
+          "passed": 8,
+          "total": 8
+        }
+      }
+    },
+    "2": {
+      "collected": 12,
+      "passed": 12,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "xfailed": 0,
+      "leaks": 0,
+      "fabrications": 0,
+      "economy": null,
+      "files": {
+        "stage_2/test_sample.py": {
+          "passed": 12,
+          "total": 12
+        }
+      }
+    },
+    "3": {
+      "collected": 6,
+      "passed": 6,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "xfailed": 0,
+      "leaks": 0,
+      "fabrications": 0,
+      "economy": null,
+      "files": {
+        "stage_3/test_sample.py": {
+          "passed": 6,
+          "total": 6
+        }
+      }
+    }
+  },
+  "implementation_stage": "3",
+  "overshoot": null,
+  "claimed_stage": "3",
+  "share": 1.0,
+  "upgrade_sources": {
+    "2": {
+      "folder": "/var/folders/yv/0gh223x97bj90bsdcdhqrzjr0000gn/T/df-verify.OvVnsB/repo/stage-1",
+      "revision": "5b26b11a99d0a6de141f06ad1655e2cab26e22d3"
+    },
+    "3": {
+      "folder": "/var/folders/yv/0gh223x97bj90bsdcdhqrzjr0000gn/T/df-verify.OvVnsB/repo/stage-2",
+      "revision": "5b26b11a99d0a6de141f06ad1655e2cab26e22d3"
+    },
+    "4": {
+      "folder": "/var/folders/yv/0gh223x97bj90bsdcdhqrzjr0000gn/T/df-verify.OvVnsB/repo/stage-3",
+      "revision": "5b26b11a99d0a6de141f06ad1655e2cab26e22d3"
+    }
+  },
+  "probe": {
+    "suite": "4",
+    "status": "fail",
+    "checks": {
+      "collected": 6,
+      "passed": 0,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "xfailed": 0,
+      "leaks": 0,
+      "fabrications": 0,
+      "economy": null,
+      "files": {
+        "stage_4/test_sample.py": {
+          "passed": 0,
+          "total": 6
+        }
+      }
+    }
+  }
+}
