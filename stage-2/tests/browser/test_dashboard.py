@@ -261,9 +261,11 @@ class Dash(unittest.TestCase):
         for eco in ECOS:
             sel.select_option(eco)
             want = [x for x in api("GET", "/exposures?ecosystem=" + eco, None, OPS)[1]["exposures"]]
-            self.page.wait_for_function("(n) => document.querySelectorAll('[data-testid=\"exposures\"] > *').length === n",
-                                        arg=len(want), timeout=8000)
-            self.assertEqual(self.rows(), ["exposure-%s/%s" % (x["deployment_id"], x["advisory_id"]) for x in want], eco)
+            ids = ["exposure-%s/%s" % (x["deployment_id"], x["advisory_id"]) for x in want]
+            self.page.wait_for_function(
+                "(ids) => JSON.stringify([...document.querySelectorAll('[data-testid=\"exposures\"] > *')]"
+                ".map(e => e.getAttribute('data-testid'))) === JSON.stringify(ids)", arg=ids, timeout=8000)
+            self.assertEqual(self.rows(), ids, eco)
         sel.select_option("")
         self.page.wait_for_function("(n) => document.querySelectorAll('[data-testid=\"exposures\"] > *').length === n",
                                     arg=len(allrows), timeout=8000)
