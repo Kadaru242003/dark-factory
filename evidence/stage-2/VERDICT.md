@@ -15,3 +15,20 @@ Per requirement: REQ-1..REQ-29 pass (tests pass, faults caught). REQ-30 FAIL (fa
 
 False claims: none. The builder claimed REQ-31 partial; the rescore shows it better on 24/24 seeds.
 Owners: test gaps REQ-30 and REQ-31 go to the tester.
+
+## Round 2: candidate acb7b30608fccb3f5144ba97ebd5377a5bc0b2ba. Result: pass at every check below; the gate result follows
+
+The candidate is 3de4048 plus tests. The application code is unchanged (`git diff 3de4048 acb7b30 -- stage-2 ':!stage-2/tests'` is empty). The test changes name the missed faults REQ-30.patch and REQ-31.patch. The REQ-30 browser check counts only elements that are not hidden (checkVisibility), which matches the spec's "visible".
+
+| Check | Command | Result |
+|---|---|---|
+| Organiser harness, isolated | `.venv/bin/python -m harness run ... --stage 2 --out runs/exposure-judged-20261221/stage-2-round-2 --mode isolated` | stage 2 pass |
+| verify.sh | `HARNESS_DIR=... HARNESS_TRACK=exposure factory/verify.sh 2 acb7b30...` | pass: 294 spec tests, 19 browser tests, 0 skipped, PORT, harness (acb7b306/summary.json) |
+| Simulator (world_2), --cpus 2 --memory 2g | verifier/simplay.py, seeds 2, 31337 and 7 at default size, 9001 at largest | pass: audits clean, slowest 0.4223 s < 0.5 s (verifier/timing-acb7b306.md). Full 23-quarter record for the same code: timing-3de4048d.md, slowest 0.3773 s |
+| REQ-32, kill -9 restart and idempotency | verifier/restart_check.py | pass (verifier/req32-restart-acb7b306.txt) |
+| Rescore | factory/rescore.py, 24 fresh seeds, salt d02a16d8... | PASS, better on 24 of 24 (SCORE.md) |
+| Fault audit | auditor, 5e0345e | 31 of 31 caught; REQ-32 not auditable (not-auditable.csv) |
+
+Per requirement: REQ-1 to REQ-31 pass (tests pass and each fault was caught). REQ-32 passes on the carried stage-1 suite (182 tests) and the verifier's observations: PORT check, kill -9 restart, timing.
+False claims: none. The builder's "REQ-31 partial" is conservative: the rescore was better on 24 of 24 seeds.
+Round 2 of 2.
