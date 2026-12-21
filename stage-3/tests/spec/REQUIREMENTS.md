@@ -1,53 +1,32 @@
-# Stage 2 requirement map
+# Stage 3 requirement map
 
-Black-box, standard library only (browser tests use Playwright in df-harness-runner), talk to BASE_URL. Requirement ids restart at REQ-1 in stage 2 (see plans/stage-2.md).
-Stage-1 tests are carried forward unchanged except for the new `ecosystem` field and are named `test_req_32_s1_<stage-1 id>_*` so they count for REQ-32.
-Files: spec/common.py (helpers), spec/oracle.py (reference version order used only to predict answers), spec/test_ecosystems.py, spec/test_versions2.py, spec/test_plans2.py, spec/test_quarter2.py, spec/test_import.py (+ spec/fixtures/), spec/test_dashboard_http.py, spec/test_concurrency2.py, spec/test_oracle.py, browser/test_dashboard.py, and the carried stage-1 files.
+Black-box, standard library only (browser tests use Playwright in df-harness-runner), talk to BASE_URL. Requirement ids restart at REQ-1 in stage 3 (see plans/stage-3.md).
+Stage-1 and stage-2 tests are carried forward as `test_req_21_s1_<id>_*` and `test_req_21_s2_<id>_*` so they count for REQ-21 (earlier behaviour continues); only the new `requires` and `via` fields were added to their expectations.
+Files: spec/h3.py (helpers and a reference model of rules 3 and 4 that only judges plans the service returns), spec/test_requires3.py, spec/test_plans3.py, spec/test_asof3.py, spec/test_import3.py (+ fixtures/stage2_export.json, stage2_expect.json: made by running the stage-2 service), spec/test_policy3.py, spec/test_scale3.py, browser/test_dashboard.py (carried), and the carried stage-1/2 files.
 
 | Req | Tests (name contains) | What they prove |
 |---|---|---|
-| REQ-1 | `req_1_*` (7 tests; test_ecosystems.py) | Package = ecosystem + name: same name in two ecosystems separate for releases, advisories, scans, exposures, plan upgrades |
-| REQ-2 | `req_2_*` (7 tests; test_ecosystems.py) | ecosystem optional (plain default), each of 4 values accepted, any other value 422 in release/advisory/scan/yank |
-| REQ-3 | `req_3_*` (4 tests; test_ecosystems.py) | every record (release, advisory, deployment packages, exposure, plan upgrade, yank) carries its ecosystem; export/import keeps it |
-| REQ-4 | `req_4_*` (2 tests; test_ecosystems.py) | deployment packages ordered by ecosystem then package name as strings |
-| REQ-5 | `req_5_*` (4 tests; test_ecosystems.py) | GET /exposures?ecosystem= filter alone and with limit/after/deployment_id/team; invalid value 422 |
-| REQ-6 | `req_6_*` (4 tests; test_versions2.py) | text that is not a version of the ecosystem, or over 64 chars, is 422 in release, range bounds, scan, yank; bounds checked in advisory's ecosystem |
-| REQ-7 | `req_7_*` (6 tests; test_versions2.py) | same version = neither older: already_released, unknown_release, range order, scan/yank lookup, upgrades; 40-way concurrency on equal spellings |
-| REQ-8 | `req_8_*` (3 tests; test_ecosystems.py) | records keep version text as written (release, ranges, scan, exposure, upgrade, yank answer) |
-| REQ-9 | `req_9_*` (2 tests; test_versions2.py) | numbers: 0..9 digits no leading zero; boundary tables in every ecosystem; string comparison |
-| REQ-10 | `req_10_*` (4 tests; test_versions2.py) | plain version table + order chain; explicit plain same as default |
-| REQ-11 | `req_11_*` (3 tests; test_versions2.py) | wren grammar tables (valid/invalid), numeric identifier rule |
-| REQ-12 | `req_12_*` (2 tests; test_versions2.py) | wren order chain (spec ordering, numeric newer than alphanumeric, build ignored) |
-| REQ-13 | `req_13_*` (2 tests; test_versions2.py) | heron grammar tables |
-| REQ-14 | `req_14_*` (2 tests; test_versions2.py) | heron order chain incl. epoch, padding, suffix order; equal spellings |
-| REQ-15 | `req_15_*` (3 tests; test_versions2.py) | crane grammar tables, missing revision = 0 |
-| REQ-16 | `req_16_*` (3 tests; test_oracle.py, test_versions2.py) | crane order chain (~ < end < letters < . < +, digit runs, epochs, revisions); oracle self-check |
-| REQ-17 | `req_17_*` (6 tests; test_plans2.py) | slot counting: same package+version shares a slot (wren/heron/crane), plain own slot, ecosystems apart, max slots, one per deployment+package; every plan of a random quarter validated |
-| REQ-18 | `req_18_*` (6 tests; test_plans2.py) | slots used < slots only when nothing more closes; skipped unclosable exposures |
-| REQ-19 | `req_19_*` (7 tests; test_plans2.py) | POST /yanks callers, response, errors, validation, idempotency, stale, check order |
-| REQ-20 | `req_20_*` (6 tests; test_plans2.py) | yanked release never an upgrade target; scan may report it; other ecosystems unaffected; survives export/import |
-| REQ-21 | `req_21_*` (4 tests; test_plans2.py) | POST /freezes callers, 201 body, 404s, validation, idempotency, stale, check order |
-| REQ-22 | `req_22_*` (6 tests; test_plans2.py) | frozen days inclusive, union of freezes, override of windows, per-deployment; survives export/import |
-| REQ-23 | `req_23_*` (9 tests; test_import.py) | stage-1 export (fixtures/stage1_export.json, produced by running the stage-1 service) imports, plain packages, state continues, completed responses repeat exactly (stage-1 shape) |
-| REQ-24 | `req_24_*` (6 tests; test_dashboard.py, test_dashboard_http.py) | GET /dashboard public, HTML, no other host (HTML analysis and browser request log) |
-| REQ-25 | `req_25_*` (6 tests; test_dashboard.py) | controls exist; wrong token shows error and no fleet; good token shows fleet; refresh keeps token and filter |
-| REQ-26 | `req_26_*` (2 tests; test_dashboard.py) | five summary fields equal GET /summary as plain integers |
-| REQ-27 | `req_27_*` (1 tests; test_dashboard.py) | select with five option values; choosing filters rows like GET /exposures?ecosystem= |
-| REQ-28 | `req_28_*` (2 tests; test_dashboard.py) | first 50 exposures in API order (50, 51, 110 exposures) |
-| REQ-29 | `req_29_*` (3 tests; test_dashboard.py) | row cells: 'heron libz', version as scanned, due, state (exploited > overdue > open) |
-| REQ-30 | `req_30_*` (2 tests; test_dashboard.py) | nothing visible before a successful open (also typing a token, refresh before open) |
-| REQ-31 | `req_31_*` (5 tests; test_plans2.py, test_quarter2.py) | starting policy of §14 in ecosystems: random 30-quarter total loss <= reference policy simulation; worked cases for oldest closing, ordering |
-| REQ-32 | `req_32_*` (182 tests; test_concurrency.py, test_concurrency2.py, test_contract.py, test_domain.py, test_exposures.py, test_extra.py, test_idempotency.py, test_plans.py, test_plans2.py, test_quarter.py, test_state.py, test_versions.py) | stage-1 requirements carried forward (all 172 stage-1 tests as req_32_s1_N_*, updated for ecosystem fields) plus new endpoints' check order/concurrency (req_32_s2_*) |
+| REQ-1 | `req_1_*` (test_requires3.py) | requires accepted (0..10 entries, null bounds, every ecosystem's version text, bounds in the release's ecosystem order), required package need not exist, retry/same key, same release with requires sent 30 times at once: one 201, rest 409 already_released |
+| REQ-2 | `req_2_*` (test_requires3.py) | own package, duplicate package, 11 entries, malformed/extra-field/wrong-type requirements all 422; refusal releases nothing; 422 before already_released and before stale_time |
+| REQ-3 | `req_3_*` (test_requires3.py) | requires always shown ([] when absent), bounds as written, order as given (assumption), survives export/import |
+| REQ-4 | `req_4_*` (test_requires3.py) | requires = listed by the running release (via), holds = in range (plans refuse an upgrade whose requirement does not hold), per deployment, only the running release counts |
+| REQ-5 | `req_5_*`, `req_6_*` (test_requires3.py) | top-level: a required package is never top-level (so not in its own via) |
+| REQ-6 | `req_6_*` (test_requires3.py) | exact exposure fields, via: itself when top-level, chains, diamonds, package order by characters, no repeats, cycles (empty list), requirements on packages not run, per deployment and ecosystem, follows later scans, team/filters/paging |
+| REQ-7 | `req_7_*` (test_plans3.py) | requirements of upgraded packages and on upgraded packages must hold after the set is carried out together; mutual requirements move only together; range bounds; random worlds judged by the reference model |
+| REQ-8 | `req_8_*` (test_plans3.py) | one deployment's upgrades are one set; per-deployment worlds; sets on many deployments share slots (3 slots for 5 deployments); plain sets take a slot per upgrade; windows, freezes, yanks, released versions, other ecosystems still apply |
+| REQ-9 | `req_9_*` (test_plans3.py) | rule 4: a plan with unused slots leaves no closing set (brute-forced by the reference model on random quarters), exact plans when the answer is unique |
+| REQ-10 | `req_10_*` (test_policy3.py) | quarter loss over 24 + 36 seeds not above the starting policy implemented in the test, plans valid under rules 3 and 4, loss counted after the plan, heavier exposure first |
+| REQ-11 | `req_11_*` (test_policy3.py) | walk again (unlocked by an earlier addition), sets when nothing is allowed alone, heavy set vs light single (policy order matters), many deployments, 40 random one-day worlds |
+| REQ-12 | `req_12_*` (test_plans3.py) | the worked example: 3 slots -> api 2.0.0, worker 2.0.0, libz 1.1.0, never libz 2.0.0; 0..2 slots leave it open; every ecosystem; window; one client only |
+| REQ-13 | `req_13_*` (test_asof3.py) | as_of 0..highest accepted day (422 outside, non-integers, floats, empty), after token/caller/path ids, with limit/after, refusals do not raise the bound |
+| REQ-14 | `req_14_*` (test_asof3.py) | a 15-day history read back with as_of for every day equals what the live service answered that day (gap days too); same-day open+close absent; version and via of that day; export/import keeps history; team view |
+| REQ-15 | `req_15_*` (test_asof3.py) | exploited by exploited_day <= as_of; overdue by as_of > fix_by (boundary days) |
+| REQ-16 | `req_16_*` (test_asof3.py) | summary day = as_of and counts/risk from that day's exposures with that day's criticality, exploited and overdue weights; empty fleet |
+| REQ-17 | `req_17_*` (test_asof3.py) | deployment_id, ecosystem, limit, after (paging), team scope and their errors apply together with as_of |
+| REQ-18 | `req_18_*` (test_asof3.py) | GET /deployments/{id}?as_of: criticality/windows/packages/last_scan_day (null before the first scan) as of that day, team scope, check order, export/import |
+| REQ-19 | `req_19_*` (test_import3.py) | stage-2 export (fixtures/, made by the stage-2 service) imports; ecosystems kept; releases require nothing; completed responses (also refusals) repeat exactly (release without requires); quarter continues; tampered document refused (assumption); stage-1 document still imports |
+| REQ-20 | `req_20_*` (test_import3.py) | after import as_of below the highest day is 422 for exposures, summary, deployments; as_of at the highest day equals the imported state, also after later requests |
+| REQ-21 | `req_21_*` (all carried files, test_scale3.py, browser/test_dashboard.py) | stage-1 and stage-2 behaviour (versions, ecosystems, yanks, freezes, import, dashboard, restart evidence by verifier) continues; largest-size response time within half the limit |
 
-## Not testable over HTTP
-
-- REQ-8 of stage 1 (Dockerfile, RUN.md, PORT, no network) and REQ-9 of stage 1 (kill -9 restart): covered by factory/verify.sh (PORT check, build) and the verifier's restart evidence; they are part of stage-2 REQ-32.
-
-## Assumptions (literal readings)
-
-- `ecosystem: null` and `?ecosystem=` (empty) are "any other value" and 422 (test_req_5_empty_ecosystem_query_is_422_assumption, BAD list in req_2 tests).
-- A stage-1 document that was altered is 422 on import (test_req_23_tampered_stage_1_document_is_refused_assumption).
-- Same-version rule also applies to scan/yank lookups (a scan may write another spelling of a released version) and to already_released.
-- A yank or freeze with a later day raises the highest accepted day; refusals never do (as for other state changes).
-- Starting-policy exactness is not asserted (the service may choose a better version); validity and total loss are.
-- Refreshing before a successful open must show nothing (spec: "Before dashboard-open succeeds, no summary-* or exposure-* element is visible").
+Assumptions: requirement ranges validated like advisory ranges (introduced older than fixed); `requires: null` is 422; requirements keep the order given; a requirement that is listed but does not hold still makes the package required (via); "highest day the document records" = the highest accepted day of the export.
+Not testable over HTTP: restart survival of history (verifier's kill -9 evidence), PORT.

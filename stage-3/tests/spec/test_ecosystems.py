@@ -130,9 +130,9 @@ class Ecosystems(Base):
     # ---- REQ-3: every record carries its ecosystem
     def test_req_21_s2_3_release_and_advisory_records(self):
         s, b = release("libz", "2.0", 3, eco="heron")
-        self.assertEqual((s, b), (201, {"release": {"ecosystem": "heron", "package": "libz", "version": "2.0", "day": 3}}))
+        self.assertEqual((s, b), (201, {"release": {"ecosystem": "heron", "package": "libz", "version": "2.0", "day": 3, "requires": []}}))
         s, b = release("zz", "1.0.0", 3)
-        self.assertEqual(b, {"release": {"ecosystem": "plain", "package": "zz", "version": "1.0.0", "day": 3}})
+        self.assertEqual(b, {"release": {"ecosystem": "plain", "package": "zz", "version": "1.0.0", "day": 3, "requires": []}})
         s, b = advisory("A1", "libz", [rng("1.0", "2.0")], 75, 120, 3, eco="heron")
         want = {"advisory_id": "A1", "ecosystem": "heron", "package": "libz", "ranges": [rng("1.0", "2.0")],
                 "severity": 75, "likelihood": 120, "published_day": 3, "exploited_day": None}

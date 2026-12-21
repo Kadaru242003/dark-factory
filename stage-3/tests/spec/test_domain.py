@@ -5,7 +5,7 @@ class Releases(Base):
     def test_req_21_s1_22_release_created(self):
         s, b = release("libz", "1.2.0", 0)
         self.assertEqual(s, 201)
-        self.assertEqual(b, {"release": {"ecosystem": "plain", "package": "libz", "version": "1.2.0", "day": 0}})
+        self.assertEqual(b, {"release": {"ecosystem": "plain", "package": "libz", "version": "1.2.0", "day": 0, "requires": []}})
 
     def test_req_21_s1_22_release_duplicate(self):
         release("libz", "1.2.0", 2)
