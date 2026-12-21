@@ -9,3 +9,5 @@ Done:
 - Timing 23 quarters PASS (slowest 0.377 s), REQ-32 restart PASS, committed 848eab1; auditor told to run batch.
 - Rescore salt cdb8568d...: PASS 24/24 (baseline 1954864151, candidate 556105845).
 Next: auditor faults.csv at 3de4048 -> VERDICT.md, commit, gate.sh 2 3de4048 <evidence>.
+
+Round 1 result: VERIFY FAIL (evidence a3e12a8). Gate: REQ-30, REQ-31 faults missed (tester); not-auditable.csv at wrong path audit/ (auditor). Next round: full round on the new candidate (harness, verify.sh, timing, restart, auditor batch, rescore, VERDICT, gate).
