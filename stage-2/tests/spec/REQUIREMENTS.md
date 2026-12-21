@@ -36,7 +36,7 @@ Files: spec/common.py (helpers), spec/oracle.py (reference version order used on
 | REQ-28 | `req_28_*` (2 tests; test_dashboard.py) | first 50 exposures in API order (50, 51, 110 exposures) |
 | REQ-29 | `req_29_*` (3 tests; test_dashboard.py) | row cells: 'heron libz', version as scanned, due, state (exploited > overdue > open) |
 | REQ-30 | `req_30_*` (2 tests; test_dashboard.py) | nothing visible before a successful open (also typing a token, refresh before open) |
-| REQ-31 | `req_31_*` (5 tests; test_plans2.py, test_quarter2.py) | starting policy of §14 in ecosystems: random 10-quarter total loss <= reference policy simulation; worked cases for oldest closing, ordering |
+| REQ-31 | `req_31_*` (5 tests; test_plans2.py, test_quarter2.py) | starting policy of §14 in ecosystems: random 30-quarter total loss <= reference policy simulation; worked cases for oldest closing, ordering |
 | REQ-32 | `req_32_*` (182 tests; test_concurrency.py, test_concurrency2.py, test_contract.py, test_domain.py, test_exposures.py, test_extra.py, test_idempotency.py, test_plans.py, test_plans2.py, test_quarter.py, test_state.py, test_versions.py) | stage-1 requirements carried forward (all 172 stage-1 tests as req_32_s1_N_*, updated for ecosystem fields) plus new endpoints' check order/concurrency (req_32_s2_*) |
 
 ## Not testable over HTTP

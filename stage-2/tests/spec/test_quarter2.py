@@ -175,7 +175,7 @@ class Quarter2(Base):
     def test_req_31_service_not_worse_than_starting_policy(self):
         tot_s = tot_p = 0
         rows = []
-        for seed in range(10):
+        for seed in range(30):
             deps, run, advs, yanks, freezes = build(seed)
             pol = policy_sim(deps, run, advs, yanks, freezes)
             svc = service_sim(deps, run, advs, yanks, freezes)

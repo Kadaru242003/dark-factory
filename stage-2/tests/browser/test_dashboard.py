@@ -107,6 +107,20 @@ class Dash(unittest.TestCase):
         loc = self.page.locator('[data-testid^="%s"]' % prefix)
         return [loc.nth(i).get_attribute("data-testid") for i in range(loc.count()) if loc.nth(i).is_visible()]
 
+    def displayed_with_prefix(self, prefix):
+        """elements the browser would render (not display:none / hidden, nor inside such an ancestor), even when empty"""
+        return self.page.evaluate(
+            "(p) => [...document.querySelectorAll('[data-testid^=\"' + p + '\"]')]"
+            ".filter(e => e.checkVisibility({checkOpacity: true, checkVisibilityCSS: true}))"
+            ".map(e => e.getAttribute('data-testid'))", prefix)
+
+    def assert_no_fleet(self, msg=""):
+        self.assertEqual(self.visible_with_prefix("summary-"), [], msg)
+        self.assertEqual(self.visible_with_prefix("exposure-"), [], msg)
+        # an empty panel counts: nothing of the fleet is rendered, not even the containers or empty cells
+        self.assertEqual(self.displayed_with_prefix("summary-"), [], msg)
+        self.assertEqual(self.displayed_with_prefix("exposure-"), [], msg)
+
     def text(self, tid):
         return self.t(tid).first.text_content().strip()
 
@@ -160,8 +174,7 @@ class Dash(unittest.TestCase):
                 self.open(tok)
                 self.t("dashboard-error").wait_for(state="visible", timeout=8000)
                 self.assertTrue(self.text("dashboard-error"))
-                self.assertEqual(self.visible_with_prefix("summary-"), [])
-                self.assertEqual(self.visible_with_prefix("exposure-"), [])
+                self.assert_no_fleet("bad token %r" % tok)
 
     def test_req_25_ops_token_shows_fleet_and_no_error(self):
         seed_mixed()
@@ -180,8 +193,7 @@ class Dash(unittest.TestCase):
         self.assertFalse(self.t("dashboard-error").count() and self.t("dashboard-error").first.is_visible())
         self.open("bad again")
         self.t("dashboard-error").wait_for(state="visible", timeout=8000)
-        self.assertEqual(self.visible_with_prefix("summary-"), [])
-        self.assertEqual(self.visible_with_prefix("exposure-"), [])
+        self.assert_no_fleet("after a good open and a bad one")
 
     def test_req_25_refresh_reads_again_keeping_token_and_filter(self):
         seed_mixed()
@@ -218,7 +230,7 @@ class Dash(unittest.TestCase):
         self.assertEqual(s, 204)
         self.t("dashboard-refresh").click()
         self.t("dashboard-error").wait_for(state="visible", timeout=8000)
-        self.assertEqual(self.visible_with_prefix("summary-"), [])
+        self.assert_no_fleet("refresh with a rotated token")
 
     # REQ-26
     def test_req_26_summary_fields_match_the_api(self):
@@ -367,12 +379,18 @@ class Dash(unittest.TestCase):
         self.goto()
         self.t("dashboard-token").wait_for(state="visible")
         self.page.wait_for_timeout(500)
-        self.assertEqual(self.visible_with_prefix("summary-"), [])
-        self.assertEqual(self.visible_with_prefix("exposure-"), [])
+        self.assert_no_fleet("on load")
         self.t("dashboard-token").fill(OPS)           # typing a token is not opening
         self.page.wait_for_timeout(300)
-        self.assertEqual(self.visible_with_prefix("summary-"), [])
-        self.assertEqual(self.visible_with_prefix("exposure-"), [])
+        self.assert_no_fleet("after typing a token")
+
+    def test_req_30_the_check_sees_the_panel_once_opened(self):
+        seed_mixed()
+        self.goto()
+        self.open()
+        self.wait_shown()
+        self.assertEqual(len(self.displayed_with_prefix("summary-")), 5)
+        self.assertTrue(self.t("exposures").first.evaluate("e => e.checkVisibility({checkOpacity: true, checkVisibilityCSS: true})"))
 
     def test_req_30_refresh_before_open_shows_nothing(self):
         # the spec: before dashboard-open succeeds, no summary-* or exposure-* element is visible
@@ -381,5 +399,4 @@ class Dash(unittest.TestCase):
         self.t("dashboard-token").fill(OPS)
         self.t("dashboard-refresh").click()
         self.page.wait_for_timeout(800)
-        self.assertEqual(self.visible_with_prefix("summary-"), [])
-        self.assertEqual(self.visible_with_prefix("exposure-"), [])
+        self.assert_no_fleet("after refresh before open")
