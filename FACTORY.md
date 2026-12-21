@@ -2,7 +2,7 @@
 
 A seven-seat software factory in BAND Desktop. One person posts the job for each stage once. After that the seats plan, test, build, verify and audit every stage on their own. Nothing is called done until a seat on a different model from the builder has proved it from a clean, offline container, a third seat has shown that the checks catch a deliberately broken build of every requirement, and a deterministic gate (`factory/gate.sh`) has confirmed all of it from committed evidence.
 
-**Judged-run status:** The Dec 19 attempt did not pass Stage 1, and the Dec 20 attempt (`judged-20261220`) passed stages 1 and 2 and stalled in stage 3. A fresh judged run is prepared as `judged-20261221`. The result-specific sections below are explicitly marked “Not run yet”; replace them with evidence from that judged run before publishing. Practice and earlier development runs are not submission evidence.
+**Judged-run result:** The judged run `exposure-judged-20261221` reached stage 2 of 4. Stages 1 and 2 passed the gate. Stage 3 failed its first verify round (gate commit `818928b`) and then stalled with no seat naming the next candidate, and stage 4 was not dispatched. Earlier attempts (Dec 19 and `judged-20261220`) and practice runs are not submission evidence.
 
 ## Seats
 
@@ -56,11 +56,13 @@ The mandates in `mandates/` are generic: they name roles, handoffs and evidence,
 
 ## How the factory catches a bad result
 
-**Not run yet.** No judged-run examples have been recorded. After a judged stage closes, cite its committed `evidence/` for a false claim, a missed fault and the added test (if any), and a failure exposed by offline verification. Do not substitute practice examples.
+- **A response-time failure the tests did not see.** In stage 1 round 3, candidate `8c34b0a` passed all 172 spec tests and the organiser harness, but the verifier's world_1 timing check found one response of 0.5237 s (seed 31337), over the 0.5 s half-limit (ADR 15). The verifier posted VERIFY FAIL to the builder, who moved the journal fsync out of the global lock in `aa7970a`. The slowest response on the next run was 0.3611 s and stage 1 passed. Evidence: `evidence/stage-1/VERDICT.md`, `evidence/stage-1/verifier/timing-8c34b0a7.md`, `evidence/stage-1/verifier/timing-aa7970a7.md`.
+- **Missed faults turned into tests.** In stage 1 round 1 the faults for REQ-7, REQ-17 and REQ-35 were not caught; in stage 2 round 1 the faults for REQ-30 and REQ-31 were not caught. Each went to the tester as a description, the tester added spec-based tests, and the final candidates caught 33 of 33 and 31 of 31 faults. Evidence: `evidence/stage-1/VERDICT.md`, `evidence/stage-2/VERDICT.md`, `evidence/stage-N/faults.csv`.
+- **False claims.** None in any round of stages 1 to 3. Each builder "partial" claim was conservative: the rescore was better than the baseline on 24 of 24 seeds.
 
 ## Reuse on a second problem
 
-**Not run yet.** No judged reuse run on the kickoff package's toy track has been recorded. Add the stages reached, elapsed time and verify rounds only if supported by a completed run's evidence.
+Not run. No judged reuse run on the kickoff package's toy track was recorded, so this repository makes no reuse claim.
 
 ## What we tried that failed
 
@@ -69,20 +71,31 @@ The mandates in `mandates/` are generic: they name roles, handoffs and evidence,
 - **Running out of usage mid-run.** A four-stage rehearsal stopped after stage 1 on a 5-hour provider limit and needed a person to restart it. The submitted workflow keeps all stages in one room, starts each stage in a fresh usage window, and records a stage stopped on a provider limit as blocked (ADR 12).
 - **Evidence left uncommitted.** A rehearsal passed every stage but left evidence/ out of git. The verifier now commits evidence before posting PASS.
 - **Gaps in our own checks.** A Dec 15 audit of the factory found four ways a bad stage could still close, each reproduced on a scratch copy: a suite whose tests were all skipped counted as passing, a harmless patch counted as a caught fault when an unrelated test was already failing, two verify runs at the same time shared one network name so tests could reach the wrong service, and the watcher read sentences such as "I will post VERIFY PASS once the audit is in" as a pass. ADRs 17 to 20 close each one, and `factory/tests/run_all.sh` keeps an offline test for each.
-- **A judged stage that stalled on a promise.** In judged stage 3 the optimizer started a 24-seed measurement in the background, said it would post when it finished, and ended its turn; every other seat was waiting on that post, so nothing woke anyone. The measurement needed longer than Claude Code's default 10-minute command limit, which is why it went to the background. Seats now never end a turn while their own job runs or on a promise to report later, run long jobs in the foreground with an explicit time limit of up to 60 minutes (each seat's wrapper raises Claude Code's limit to match), and a seat that must end with work open sets a short wakeup and tells the planner. The planner wakes a silent seat once before it marks the task Blocked.
+- **A judged stage that stalled on a promise.** In stage 3 of the earlier Dec 20 attempt (`judged-20261220`) the optimizer started a 24-seed measurement in the background, said it would post when it finished, and ended its turn; every other seat was waiting on that post, so nothing woke anyone. The measurement needed longer than Claude Code's default 10-minute command limit, which is why it went to the background. Seats now never end a turn while their own job runs or on a promise to report later, run long jobs in the foreground with an explicit time limit of up to 60 minutes (each seat's wrapper raises Claude Code's limit to match), and a seat that must end with work open sets a short wakeup and tells the planner. The planner wakes a silent seat once before it marks the task Blocked.
 - **A watcher that could miss a good stage.** The planner's final report had no fixed form in the mandate, and the watcher accepted only one wording, so a correct report in other words would have stopped the next dispatch. The planner mandate and every handoff now give the exact form, and the watcher also accepts the copied GATE PASS line, short or full commit ids, and a later PASS for a newer candidate. A planner note that one task was recorded as blocked no longer hides a later stage PASS.
+- **A judged stage 3 that stalled after a failed round.** In this run, stage 3 round 1 at candidate `5b26b11` passed every product check (459 spec and 19 browser tests, world_3 timing slowest 0.4324 s, kill -9 restart, rescore better on 24 of 24 seeds, no false claims) but failed the gate on audit-ledger problems and faults caught only by tests named for other requirements. The tester added tests and the auditor planned a clean round 2, both waiting for the verifier to name the next candidate. The verifier marked its task blocked at 4:39 AM ET, waiting for a new candidate. No seat owned naming that candidate, and the mandates told seats not to mention @planner on a VERIFY FAIL, so the planner never woke and the room went idle. It was not a usage limit. The fix: the planner owns re-dispatching the builder after any VERIFY FAIL, naming the next candidate and the open failures, so a failed round always has an owner. This fix is not in the `mandates/` used for this run.
 - **A practice stage that needed a human nudge.** In practice stage 2 a person sent a resume note while the room looked quiet but had not stopped: the auditor was waiting on a background wakeup set for later in the stage. Seats now run their checks in the foreground, the auditor runs all faults in one call, and the recovery tools refuse to post while any seat is still working (see Recovery).
 
 ## Measured cost and time
 
-**Not run yet.** No judged stage has closed, so submitted-run cost and timing are unavailable. Replace each row from `python3 factory/runlog.py` and the final room log after the judged run.
+Wall time runs from the human dispatch to the planner's final report, read from `room.json` (times in ET). Faults are counted at the final candidate from `evidence/stage-N/faults.csv`.
 
 | Stage | Wall time | Verify rounds | False claims caught | Faults caught / seeded | Model spend |
 |---|---|---|---|---|---|
-| 1 | Not run yet | Not run yet | Not run yet | Not run yet | Not run yet |
-| 2 | Not run yet | Not run yet | Not run yet | Not run yet | Not run yet |
-| 3 | Not run yet | Not run yet | Not run yet | Not run yet | Not run yet |
-| 4 | Not run yet | Not run yet | Not run yet | Not run yet | Not run yet |
+| 1 | 6 h 11 min (Dec 20, 10:21 AM to 4:32 PM) | 4 | 0 | 33 / 33 | not measured per stage |
+| 2 | 3 h 28 min (Dec 20, 6:55 PM to 10:23 PM) | 2 | 0 | 31 / 31 | not measured per stage |
+| 3 | not passed; 3 h 14 min from dispatch (Dec 21, 1:25 AM) to the last room message (4:39 AM) | 1 | 0 | 13 / 20 by their own test (round 1, voided by the auditor) | not measured per stage |
+| 4 | not dispatched | 0 | none | none | none |
+
+Model usage for the whole run, stage 3 included, from `usage.json` (21 seat sessions):
+
+| Model | Sessions | Output tokens | Input tokens | Cache write tokens | Cache read tokens |
+|---|---|---|---|---|---|
+| claude-sonnet-5-5 | 15 | 691,521 | 1,644 | 3,058,306 | 81,836,761 |
+| claude-haiku-5-5 | 3 | 143,724 | 332 | 916,360 | 16,329,928 |
+| claude-opus-5-5 | 3 | 115,155 | 554 | 477,003 | 23,245,972 |
+
+`usage.json` is not split by stage, and dollar cost was not measured.
 
 ## Recovery
 
@@ -96,7 +109,7 @@ What the factory does when a stage stops early, and what still needs a person:
 
 ## Operator actions
 
-**Not run yet.** Record each operator action and local time after the judged run. No judged-run operator-action log exists yet.
+The room log holds 3 human messages, all stage dispatches (`room.json`): stage 1 on Dec 20 at 10:21 AM ET, stage 2 on Dec 20 at 6:55 PM ET, stage 3 on Dec 21 at 1:25 AM ET. No reminder, recovery note or other human message was posted. Stage 4 was not dispatched because stage 3 never closed.
 
 ## Reproduce it
 
