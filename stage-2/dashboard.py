@@ -195,7 +195,9 @@ DASHBOARD_HTML = """<!doctype html>
   }
 
   $("access").addEventListener("submit", function (e) { e.preventDefault(); load(); });
-  refreshBtn.addEventListener("click", load);
+  refreshBtn.addEventListener("click", function () {
+    if (opened) { load(); } else { statusBox.textContent = "Choose Open first; Refresh works once the fleet is shown."; }
+  });
   ecosystem.addEventListener("change", function () { if (opened) { load(); } });
 })();
 </script>
