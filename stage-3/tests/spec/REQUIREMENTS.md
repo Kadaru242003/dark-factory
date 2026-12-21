@@ -30,3 +30,6 @@ Files: spec/h3.py (helpers and a reference model of rules 3 and 4 that only judg
 
 Assumptions: requirement ranges validated like advisory ranges (introduced older than fixed); `requires: null` is 422; requirements keep the order given; a requirement that is listed but does not hold still makes the package required (via); "highest day the document records" = the highest accepted day of the export.
 Not testable over HTTP: restart survival of history (verifier's kill -9 evidence), PORT.
+
+Audit additions (test_audit3.py): REQ-1 boundary of 10/11 requirements (also per ecosystem), REQ-8 mutual-dependency sets and bound-by-unmoved-package cases, REQ-9 long requirement chains that only a search finds (with decoy versions and a second deployment), REQ-10 forced-oldest case, REQ-11 fewest-upgrade set that leaves a slot for what it unlocks.
+Manual (not testable over HTTP): REQ-19 "the past-day limit survives a restart" needs a restart of the container; the verifier's kill -9 evidence covers restarts.
