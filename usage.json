@@ -1,0 +1,33 @@
+{
+  "workspace": "/Users/kadaru/sf-final",
+  "sessions": 21,
+  "models": {
+    "claude-sonnet-5-5": {
+      "input": 1644,
+      "cache_write": 3058306,
+      "cache_read": 81836761,
+      "output": 691521,
+      "first": "2026-12-20T15:21:24.033Z",
+      "last": "2026-12-21T09:38:48.901Z",
+      "sessions": 15
+    },
+    "claude-haiku-5-5": {
+      "input": 332,
+      "cache_write": 916360,
+      "cache_read": 16329928,
+      "output": 143724,
+      "first": "2026-12-20T15:21:41.908Z",
+      "last": "2026-12-21T09:39:15.395Z",
+      "sessions": 3
+    },
+    "claude-opus-5-5": {
+      "input": 554,
+      "cache_write": 477003,
+      "cache_read": 23245972,
+      "output": 115155,
+      "first": "2026-12-20T15:21:31.746Z",
+      "last": "2026-12-21T09:39:15.239Z",
+      "sessions": 3
+    }
+  }
+}
