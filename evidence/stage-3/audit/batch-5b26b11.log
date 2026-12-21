@@ -1,0 +1,22 @@
+BASE 5b26b11a: pass
+REQ-2	REQ-2.patch	caught
+REQ-1	REQ-1.patch	caught-other
+REQ-3	REQ-3.patch	caught
+REQ-4	REQ-4.patch	caught
+REQ-5	REQ-5.patch	caught
+REQ-6	REQ-6.patch	caught
+REQ-7	REQ-7.patch	caught
+REQ-8	REQ-8.patch	caught-other
+REQ-9	REQ-9.patch	caught-other
+REQ-10	REQ-10.patch	caught-other
+REQ-12	REQ-12.patch	caught-build
+REQ-11	REQ-11.patch	caught-other
+REQ-13	REQ-13.patch	caught
+REQ-14	REQ-14.patch	caught
+REQ-15	REQ-15.patch	caught
+REQ-16	REQ-16.patch	caught
+REQ-17	REQ-17.patch	caught
+REQ-19	REQ-19.patch	caught-other
+REQ-18	REQ-18.patch	caught
+REQ-20	REQ-20.patch	caught
+BATCH 5b26b11a: 20 faults: caught 13, caught-build 1, caught-other 6

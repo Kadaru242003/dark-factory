@@ -1,0 +1,37 @@
+== clean clone of 10fb3725c2299a48f7ec40b62c7add35969b00e7
+Note: switching to '10fb3725c2299a48f7ec40b62c7add35969b00e7'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+== build df-stage-3:10fb3725 (network allowed only while building, as in a normal image build)
+== run with no outbound network, 2 CPUs, 2g, PORT env unset (default port 8080)
+service answered
+== spec tests (written from the spec, black box over HTTP)
+
+----------------------------------------------------------------------
+Ran 459 tests in 31.125s
+
+FAILED (failures=4)
+== browser tests in df-harness-runner
+
+----------------------------------------------------------------------
+Ran 19 tests in 7.464s
+
+OK
+== PORT check: same image with PORT=18081
+port_env: pass
+evidence: /var/folders/yv/0gh223x97bj90bsdcdhqrzjr0000gn/T//df-fault.kzBaQn/out/summary.json
+RESULT: checks failed for stage 3 at 10fb3725
