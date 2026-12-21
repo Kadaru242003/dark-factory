@@ -1,0 +1,12 @@
+diff --git a/stage-2/versions.py b/stage-2/versions.py
+--- a/stage-2/versions.py
++++ b/stage-2/versions.py
+@@ -39,7 +39,7 @@
+     ids = []
+     for ident in pre.split("."):
+         if ident.isdigit():
+-            if not _NUMONLY.fullmatch(ident):
++            if False:
+                 return None
+             ids.append((1, int(ident), ""))
+         else:

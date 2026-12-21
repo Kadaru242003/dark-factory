@@ -1,0 +1,12 @@
+diff --git a/stage-2/dashboard.py b/stage-2/dashboard.py
+--- a/stage-2/dashboard.py
++++ b/stage-2/dashboard.py
+@@ -162,7 +162,7 @@
+       row.appendChild(el("span", "", String(x.version), "exposure-" + key + "-version"));
+       row.appendChild(el("span", "", String(x.fix_by), "exposure-" + key + "-due"));
+       var st = state(x);
+-      row.appendChild(el("span", "state state-" + st, st, "exposure-" + key + "-state"));
++      row.appendChild(el("span", "state state-" + st, st, "exposure-" + key + "-status"));
+       list.appendChild(row);
+     });
+     note.textContent = exposures.length === 0

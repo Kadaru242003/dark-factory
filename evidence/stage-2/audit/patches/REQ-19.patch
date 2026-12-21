@@ -1,0 +1,12 @@
+diff --git a/stage-2/server.py b/stage-2/server.py
+--- a/stage-2/server.py
++++ b/stage-2/server.py
+@@ -777,7 +777,7 @@
+     elif method == "POST" and path == "/releases":
+         roles, handler = ("feed",), lambda i: ep_release(i, headers, raw)
+     elif method == "POST" and path == "/yanks":
+-        roles, handler = ("feed",), lambda i: ep_yank(i, headers, raw)
++        roles, handler = ("feed", "scanner"), lambda i: ep_yank(i, headers, raw)
+     elif method == "POST" and path == "/freezes":
+         roles, handler = ("team", "ops"), lambda i: ep_freeze(i, headers, raw)
+     elif method == "POST" and path == "/advisories":

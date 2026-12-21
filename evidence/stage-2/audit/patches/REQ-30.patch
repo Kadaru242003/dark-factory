@@ -1,0 +1,20 @@
+diff --git a/stage-2/dashboard.py b/stage-2/dashboard.py
+--- a/stage-2/dashboard.py
++++ b/stage-2/dashboard.py
+@@ -77,7 +77,7 @@
+     <div id="status" class="status" role="status" aria-live="polite">Enter the ops token and choose Open.</div>
+   </section>
+ 
+-  <div id="fleet" hidden>
++  <div id="fleet">
+     <section aria-labelledby="summary-h">
+       <h2 id="summary-h">Summary</h2>
+       <dl class="summary">
+@@ -114,6 +114,7 @@
+   var errorBox = $("error"), statusBox = $("status"), fleet = $("fleet");
+   var ecosystem = $("ecosystem"), list = $("exposures"), note = $("exposures-note");
+   var opened = false, ticket = 0;
++  document.querySelector('[data-testid="summary-day"]').textContent = "0";
+ 
+   function field(testid, value) {
+     document.querySelector('[data-testid="' + testid + '"]').textContent = String(value);

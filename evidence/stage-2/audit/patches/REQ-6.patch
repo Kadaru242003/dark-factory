@@ -1,0 +1,12 @@
+diff --git a/stage-2/versions.py b/stage-2/versions.py
+--- a/stage-2/versions.py
++++ b/stage-2/versions.py
+@@ -122,7 +122,7 @@
+ 
+ 
+ def key(eco, text):
+-    if eco not in _PARSERS or not isinstance(text, str) or len(text) > 64:
++    if eco not in _PARSERS or not isinstance(text, str) or len(text) > 9999:
+         return None
+     return _key(eco, text)
+ 

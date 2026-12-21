@@ -1,0 +1,12 @@
+diff --git a/stage-2/planner_policy.py b/stage-2/planner_policy.py
+--- a/stage-2/planner_policy.py
++++ b/stage-2/planner_policy.py
+@@ -126,7 +126,7 @@
+                 continue
+             opened = sum(weight(crit, a["severity"], a["exploited_day"], day, day)
+                          for a in others if _covered(vk, eco, k, a["ranges"]))
+-            gk = (pkg, vi, (dep_id, pkg) if eco == "plain" else None)
++            gk = (pkg, vi, (dep_id, pkg))
+             groups.setdefault(gk, {})[(dep_id, pkg)] = (closed - opened, t)
+     assigned, out, used, taken = set(), [], 0, set()
+ 

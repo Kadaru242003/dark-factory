@@ -1,0 +1,12 @@
+diff --git a/stage-2/server.py b/stage-2/server.py
+--- a/stage-2/server.py
++++ b/stage-2/server.py
+@@ -211,7 +211,7 @@
+             self.advs[e["advisory_id"]]["exploited_day"] = day
+         elif op == "scan":
+             dep = self.deps[e["deployment_id"]]
+-            dep["packages"] = {(p.get("ecosystem", "plain"), p["package"]): p["version"] for p in e["packages"]}
++            dep["packages"] = {("plain", p["package"]): p["version"] for p in e["packages"]}
+             dep["last_scan_day"] = day
+             self.recompute_dep(e["deployment_id"], day)
+         elif op == "change":

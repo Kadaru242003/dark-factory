@@ -1,0 +1,12 @@
+diff --git a/stage-2/server.py b/stage-2/server.py
+--- a/stage-2/server.py
++++ b/stage-2/server.py
+@@ -235,7 +235,7 @@
+         return {"deployment_id": dep_id, "team_id": d["team_id"], "criticality": d["criticality"],
+                 "windows": d["windows"],
+                 "packages": [{"ecosystem": p[0], "package": p[1], "version": d["packages"][p]}
+-                             for p in sorted(d["packages"])],
++                             for p in sorted(d["packages"], key=lambda q: q[1])],
+                 "last_scan_day": d["last_scan_day"]}
+ 
+     def exp_view(self, e):

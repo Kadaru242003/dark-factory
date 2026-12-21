@@ -1,0 +1,11 @@
+diff --git a/stage-2/server.py b/stage-2/server.py
+--- a/stage-2/server.py
++++ b/stage-2/server.py
+@@ -748,6 +748,7 @@
+     except Exception:  # pylint: disable=broad-except
+         raise bad("not a document this service produced")
+     write_journal(doc["journal"])
++    st.highest = 0
+     STATE = st
+     return 204, None
+ 

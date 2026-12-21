@@ -1,0 +1,12 @@
+diff --git a/stage-2/dashboard.py b/stage-2/dashboard.py
+--- a/stage-2/dashboard.py
++++ b/stage-2/dashboard.py
+@@ -152,7 +152,7 @@
+     field("summary-open-exposures", summary.open_exposures);
+     field("summary-overdue", summary.overdue);
+     field("summary-exploited-open", summary.exploited_open);
+-    field("summary-risk", summary.risk);
++    field("summary-risk", summary.risk + ".0");
+     list.textContent = "";
+     exposures.slice(0, ROWS).forEach(function (x) {
+       var key = x.deployment_id + "/" + x.advisory_id;

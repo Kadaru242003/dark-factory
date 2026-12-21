@@ -1,0 +1,12 @@
+diff --git a/stage-2/server.py b/stage-2/server.py
+--- a/stage-2/server.py
++++ b/stage-2/server.py
+@@ -68,7 +68,7 @@
+ 
+ def v_eco(b):
+     """The optional "ecosystem" of a record: plain when absent, 422 for anything but the four names."""
+-    eco = b.get("ecosystem", "plain")
++    eco = b.get("ecosystem", "wren")
+     if not isinstance(eco, str) or eco not in ECOSYSTEMS:
+         raise bad("ecosystem")
+     return eco

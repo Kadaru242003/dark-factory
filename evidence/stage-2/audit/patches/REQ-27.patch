@@ -1,0 +1,11 @@
+diff --git a/stage-2/dashboard.py b/stage-2/dashboard.py
+--- a/stage-2/dashboard.py
++++ b/stage-2/dashboard.py
+@@ -97,7 +97,6 @@
+           <option value="plain">plain</option>
+           <option value="wren">wren</option>
+           <option value="heron">heron</option>
+-          <option value="crane">crane</option>
+         </select>
+       </label>
+       <div id="exposures-note" class="status"></div>

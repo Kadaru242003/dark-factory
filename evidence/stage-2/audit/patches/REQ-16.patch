@@ -1,0 +1,12 @@
+diff --git a/stage-2/versions.py b/stage-2/versions.py
+--- a/stage-2/versions.py
++++ b/stage-2/versions.py
+@@ -65,7 +65,7 @@
+ 
+ def _char(c):
+     if c == "~":
+-        return -1
++        return 300
+     if c == ".":
+         return 200
+     if c == "+":

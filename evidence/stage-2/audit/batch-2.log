@@ -1,0 +1,6 @@
+BASE 3de4048d: pass
+REQ-7	REQ-7.patch	caught
+REQ-8	REQ-8.patch	caught
+REQ-30	REQ-30.patch	caught
+REQ-31	REQ-31.patch	caught
+BATCH 3de4048d: 4 faults: caught 4

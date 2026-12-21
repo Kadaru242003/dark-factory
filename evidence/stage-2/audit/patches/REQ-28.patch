@@ -1,0 +1,12 @@
+diff --git a/stage-2/dashboard.py b/stage-2/dashboard.py
+--- a/stage-2/dashboard.py
++++ b/stage-2/dashboard.py
+@@ -108,7 +108,7 @@
+ <script>
+ (function () {
+   "use strict";
+-  var ROWS = 50;
++  var ROWS = 49;
+   var $ = function (id) { return document.getElementById(id); };
+   var token = $("token"), openBtn = $("open"), refreshBtn = $("refresh");
+   var errorBox = $("error"), statusBox = $("status"), fleet = $("fleet");

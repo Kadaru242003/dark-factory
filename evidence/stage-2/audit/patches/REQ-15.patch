@@ -1,0 +1,12 @@
+diff --git a/stage-2/versions.py b/stage-2/versions.py
+--- a/stage-2/versions.py
++++ b/stage-2/versions.py
+@@ -15,7 +15,7 @@
+ _HERON = re.compile(r"(?:(%s)!)?(%s(?:\.%s){0,4})(?:(a|b|rc)(%s)|\.(post|dev)(%s))?" %
+                     (_NUM, _NUM, _NUM, _NUM, _NUM))
+ _CRANE_EPOCH = re.compile(r"(%s):(.*)" % _NUM, re.S)
+-_CRANE_PART = re.compile(r"[0-9A-Za-z.+~]+")
++_CRANE_PART = re.compile(r"[0-9A-Za-z.+~_]+")
+ _DIGITS = re.compile(r"[0-9]+")
+ _NUMONLY = re.compile(_NUM)
+ _SUFFIX_RANK = {"dev": 0, "a": 1, "b": 2, "rc": 3, "post": 5}

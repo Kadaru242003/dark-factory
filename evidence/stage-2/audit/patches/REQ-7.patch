@@ -1,0 +1,12 @@
+diff --git a/stage-2/server.py b/stage-2/server.py
+--- a/stage-2/server.py
++++ b/stage-2/server.py
+@@ -458,7 +458,7 @@
+                 "day": v_day(b["day"])}
+ 
+     def execute(d):
+-        if versions.key(d["ecosystem"], d["version"]) in STATE.releases.get((d["ecosystem"], d["package"]), {}):
++        if d["version"] in [v[0] for v in STATE.releases.get((d["ecosystem"], d["package"]), {}).values()]:
+             raise Api(409, "already_released", "already released")
+         return ({"op": "release", **d},
+                 lambda: (201, {"release": {"ecosystem": d["ecosystem"], "package": d["package"],

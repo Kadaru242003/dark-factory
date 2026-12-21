@@ -1,0 +1,12 @@
+diff --git a/stage-2/server.py b/stage-2/server.py
+--- a/stage-2/server.py
++++ b/stage-2/server.py
+@@ -480,7 +480,7 @@
+             raise Api(409, "unknown_release", "version not released")
+         if (eco, d["package"], k) in STATE.yanked:
+             raise Api(409, "already_yanked", "already yanked")
+-        y = {"ecosystem": eco, "package": d["package"], "version": rel[0], "day": d["day"]}
++        y = {"ecosystem": eco, "package": d["package"], "version": d["version"], "day": d["day"]}
+         return ({"op": "yank", **y}, lambda: (200, {"yank": y}))
+     return write_flow(ident, "POST", "/yanks", headers, raw, validator, execute)
+ 

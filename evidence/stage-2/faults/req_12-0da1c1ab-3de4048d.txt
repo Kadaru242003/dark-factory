@@ -1,0 +1,37 @@
+== clean clone of b50fd1af540fc514452def719fb980e963ba4597
+Note: switching to 'b50fd1af540fc514452def719fb980e963ba4597'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+== build df-stage-2:b50fd1af (network allowed only while building, as in a normal image build)
+== run with no outbound network, 2 CPUs, 2g, PORT env unset (default port 8080)
+service answered
+== spec tests (written from the spec, black box over HTTP)
+
+----------------------------------------------------------------------
+Ran 294 tests in 15.172s
+
+FAILED (failures=17)
+== browser tests in df-harness-runner
+
+----------------------------------------------------------------------
+Ran 18 tests in 7.129s
+
+OK
+== PORT check: same image with PORT=18081
+port_env: pass
+evidence: /var/folders/yv/0gh223x97bj90bsdcdhqrzjr0000gn/T//df-fault.6xkLxF/out/summary.json
+RESULT: checks failed for stage 2 at b50fd1af

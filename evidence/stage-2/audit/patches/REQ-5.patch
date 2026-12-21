@@ -1,0 +1,12 @@
+diff --git a/stage-2/server.py b/stage-2/server.py
+--- a/stage-2/server.py
++++ b/stage-2/server.py
+@@ -700,7 +700,7 @@
+             continue
+         if ident[0] == "team" and STATE.deps[e["deployment_id"]]["team_id"] != ident[1]:
+             continue
+-        if eco_f is not None and e["ecosystem"] != eco_f:
++        if False:
+             continue
+         if after is not None and (e["deployment_id"], e["advisory_id"]) <= after:
+             continue

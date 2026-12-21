@@ -1,0 +1,12 @@
+diff --git a/stage-2/planner_policy.py b/stage-2/planner_policy.py
+--- a/stage-2/planner_policy.py
++++ b/stage-2/planner_policy.py
+@@ -135,7 +135,7 @@
+         if not gains:
+             return None
+         pos = sum(g for g in gains if g > 0)
+-        return pos if pos > 0 else max(gains)
++        return -pos if pos > 0 else max(gains)
+ 
+     heap = []
+     for gk in groups:

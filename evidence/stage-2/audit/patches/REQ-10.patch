@@ -1,0 +1,12 @@
+diff --git a/stage-2/versions.py b/stage-2/versions.py
+--- a/stage-2/versions.py
++++ b/stage-2/versions.py
+@@ -25,7 +25,7 @@
+ 
+ def _plain(t):
+     m = _PLAIN.fullmatch(t)
+-    return tuple(int(g) for g in m.groups()) if m else None
++    return tuple(int(g) for g in m.groups()[:2]) if m else None
+ 
+ 
+ def _wren(t):

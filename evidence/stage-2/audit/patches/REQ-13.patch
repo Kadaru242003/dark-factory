@@ -1,0 +1,12 @@
+diff --git a/stage-2/versions.py b/stage-2/versions.py
+--- a/stage-2/versions.py
++++ b/stage-2/versions.py
+@@ -48,7 +48,7 @@
+ 
+ 
+ def _heron(t):
+-    m = _HERON.fullmatch(t)
++    m = _HERON.match(t)
+     if not m:
+         return None
+     epoch = int(m.group(1)) if m.group(1) is not None else 0

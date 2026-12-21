@@ -1,0 +1,12 @@
+diff --git a/stage-2/server.py b/stage-2/server.py
+--- a/stage-2/server.py
++++ b/stage-2/server.py
+@@ -640,7 +640,7 @@
+     exposures = [{**e, "pkg": (e["ecosystem"], e["package"])} for e in st.all_exposures()]
+     releases = {}
+     for (eco, pkg), vs in st.releases.items():
+-        live = sorted(k for k in vs if (eco, pkg, k) not in st.yanked)
++        live = sorted(vs)
+         if live:
+             releases[(eco, pkg)] = [vs[k][0] for k in live]
+     return PlanInputs(deployments, advisories, releases, exposures, frozen)

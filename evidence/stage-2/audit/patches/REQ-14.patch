@@ -1,0 +1,12 @@
+diff --git a/stage-2/versions.py b/stage-2/versions.py
+--- a/stage-2/versions.py
++++ b/stage-2/versions.py
+@@ -18,7 +18,7 @@
+ _CRANE_PART = re.compile(r"[0-9A-Za-z.+~]+")
+ _DIGITS = re.compile(r"[0-9]+")
+ _NUMONLY = re.compile(_NUM)
+-_SUFFIX_RANK = {"dev": 0, "a": 1, "b": 2, "rc": 3, "post": 5}
++_SUFFIX_RANK = {"dev": 0, "a": 2, "b": 1, "rc": 3, "post": 5}
+ _PAIRS = 40          # 64 characters hold at most 33 (non-digit, digit) run pairs
+ _NEUTRAL = ((0,), 0)
+ 

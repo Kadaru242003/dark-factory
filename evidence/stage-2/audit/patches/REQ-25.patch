@@ -1,0 +1,12 @@
+diff --git a/stage-2/dashboard.py b/stage-2/dashboard.py
+--- a/stage-2/dashboard.py
++++ b/stage-2/dashboard.py
+@@ -123,7 +123,7 @@
+     fleet.hidden = true;
+     list.textContent = "";
+     errorBox.textContent = message;
+-    errorBox.hidden = false;
++    errorBox.hidden = true;
+     statusBox.textContent = "";
+   }
+   function busy(on) {

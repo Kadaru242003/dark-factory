@@ -11,3 +11,6 @@ One line per lesson, added by the auditor after each VERIFY FAIL or missed fault
 - Every requirement needs a test whose name carries its own id; a requirement covered only by another requirement's test fails the gate, so either name a test for it or record a not-auditable reason.
 - A seeded fault must change a status code or a response body that a test can read; a fault that only changes an error message or widens a delay no request can hit proves nothing about the tests.
 - A response-time limit must be checked against the slowest measured run of the largest size, run alone on the limited host, before a candidate is named, because a tail just over half the limit fails a round.
+- A visibility test must check the containing panel as well as each value, because an empty value can have no box and a panel shown before its first load passes a per-value check.
+- A served policy checked against a baseline in aggregate can pass a tie-break or ordering change that alters only a few cases, so add a case where the chosen order is reversed and the loss must still beat the baseline.
+- A fault that reports a build failure from a registry timeout is not a test result; rerun it before counting it.

@@ -1,0 +1,12 @@
+diff --git a/stage-2/versions.py b/stage-2/versions.py
+--- a/stage-2/versions.py
++++ b/stage-2/versions.py
+@@ -35,7 +35,7 @@
+     core = tuple(int(g) for g in m.groups()[:3])
+     pre = m.group(4)
+     if pre is None:
+-        return core + ((1,),)
++        return core + ((-1,),)
+     ids = []
+     for ident in pre.split("."):
+         if ident.isdigit():

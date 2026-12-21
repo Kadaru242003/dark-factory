@@ -1,0 +1,12 @@
+diff --git a/stage-2/server.py b/stage-2/server.py
+--- a/stage-2/server.py
++++ b/stage-2/server.py
+@@ -490,7 +490,7 @@
+         need_keys(b, ("deployment_id", "from", "until", "day"))
+         day = v_day(b["day"])
+         f, u = b["from"], b["until"]
+-        if not is_int(f) or f < day or not is_int(u) or u < f:
++        if not is_int(f) or f < day - 1 or not is_int(u) or u < f:
+             raise bad("from/until")
+         return {"deployment_id": v_id(b["deployment_id"]), "from": f, "until": u, "day": day}
+ 

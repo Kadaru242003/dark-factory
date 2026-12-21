@@ -1,0 +1,12 @@
+diff --git a/stage-2/planner_policy.py b/stage-2/planner_policy.py
+--- a/stage-2/planner_policy.py
++++ b/stage-2/planner_policy.py
+@@ -145,6 +145,8 @@
+     while heap and used < slots:
+         top = heapq.heappop(heap)
+         m = marginal(top[4])
++        if m is not None and m <= 0:
++            break
+         if m is None:
+             continue
+         if -m != top[0]:

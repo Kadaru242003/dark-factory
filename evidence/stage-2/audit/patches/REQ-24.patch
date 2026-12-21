@@ -1,0 +1,11 @@
+diff --git a/stage-2/dashboard.py b/stage-2/dashboard.py
+--- a/stage-2/dashboard.py
++++ b/stage-2/dashboard.py
+@@ -11,6 +11,7 @@
+ 
+ DASHBOARD_HTML = """<!doctype html>
+ <html lang="en">
++<link rel="stylesheet" href="https://cdn.example.test/style.css">
+ <head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">

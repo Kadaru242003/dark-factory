@@ -1,0 +1,12 @@
+diff --git a/stage-2/server.py b/stage-2/server.py
+--- a/stage-2/server.py
++++ b/stage-2/server.py
+@@ -635,7 +635,7 @@
+     st = STATE
+     deployments = {i: {"criticality": x["criticality"], "windows": x["windows"],
+                        "packages": x["packages"]} for i, x in st.deps.items()}
+-    frozen = {i for i, x in st.deps.items() if any(a <= day <= b for a, b in x["freezes"])}
++    frozen = {i for i, x in st.deps.items() if any(a <= day < b for a, b in x["freezes"])}
+     advisories = {i: {**a, "pkg": (a["ecosystem"], a["package"])} for i, a in st.advs.items()}
+     exposures = [{**e, "pkg": (e["ecosystem"], e["package"])} for e in st.all_exposures()]
+     releases = {}

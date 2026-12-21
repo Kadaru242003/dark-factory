@@ -1,0 +1,37 @@
+== clean clone of 48f58e2897727d91bc8ae260c7bdd31a5cbc5a3e
+Note: switching to '48f58e2897727d91bc8ae260c7bdd31a5cbc5a3e'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+== build df-stage-2:48f58e28 (network allowed only while building, as in a normal image build)
+== run with no outbound network, 2 CPUs, 2g, PORT env unset (default port 8080)
+service answered
+== spec tests (written from the spec, black box over HTTP)
+
+----------------------------------------------------------------------
+Ran 294 tests in 11.642s
+
+FAILED (failures=67, errors=1)
+== browser tests in df-harness-runner
+
+----------------------------------------------------------------------
+Ran 18 tests in 35.514s
+
+FAILED (failures=6, errors=1)
+== PORT check: same image with PORT=18081
+port_env: pass
+evidence: /var/folders/yv/0gh223x97bj90bsdcdhqrzjr0000gn/T//df-fault.sAO82S/out/summary.json
+RESULT: checks failed for stage 2 at 48f58e28

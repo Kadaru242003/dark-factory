@@ -1,0 +1,2 @@
+requirement,reason
+REQ-32,"Umbrella requirement that carries the stage 1 requirements forward (Dockerfile, RUN.md, restart survival, idempotency, export/import, response time). It names no single behaviour one patch can break. Each stage 1 behaviour is covered by the stage 1 batch and by the stage 2 faults above where stage 2 touches it; the verifier records the Dockerfile, restart and timing evidence."
