@@ -1,0 +1,12 @@
+diff --git a/stage-3/planner_policy.py b/stage-3/planner_policy.py
+--- a/stage-3/planner_policy.py
++++ b/stage-3/planner_policy.py
+@@ -57,7 +57,7 @@
+ 
+ 
+ def _ok(key, lo, hi):
+-    return key is not None and (lo is None or key >= lo) and (hi is None or key < hi)
++    return key is not None and (lo is None or key >= lo) and (hi is None or key <= hi)
+ 
+ 
+ class _Ctx:

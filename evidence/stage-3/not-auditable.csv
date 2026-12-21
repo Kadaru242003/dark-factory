@@ -1,0 +1,2 @@
+requirement,reason
+REQ-21,"Umbrella requirement that continues stage 1 and 2 behaviour (versions, ecosystems, yanks, freezes, dashboard, restart survival, response time) with via added to exposures. It names no single behaviour one patch can break on its own. The stage 1 and stage 2 faults cover those behaviours, the stage 3 faults above cover the new parts, and the verifier records the restart and timing evidence."

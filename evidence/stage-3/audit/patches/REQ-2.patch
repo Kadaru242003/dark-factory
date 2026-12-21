@@ -1,0 +1,12 @@
+diff --git a/stage-3/server.py b/stage-3/server.py
+--- a/stage-3/server.py
++++ b/stage-3/server.py
+@@ -118,7 +118,7 @@
+     for r in x:
+         need_keys(r, ("package", "range"))
+         name = v_pkg(r["package"])
+-        if name == own or name in seen:
++        if name in seen:
+             raise bad("requirement names own package or repeats a package")
+         seen.add(name)
+         out.append({"package": name, "range": v_ranges([r["range"]], eco)[0]})

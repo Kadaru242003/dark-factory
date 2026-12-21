@@ -1,0 +1,12 @@
+diff --git a/stage-3/server.py b/stage-3/server.py
+--- a/stage-3/server.py
++++ b/stage-3/server.py
+@@ -266,7 +266,7 @@
+             return d["criticality"], d["windows"], d["packages"], d["last_scan_day"]
+         crit, windows = next((c, w) for dd, c, w in reversed(d["ch_hist"]) if dd <= day)
+         _, pk, scan = next(h for h in reversed(d["pkg_hist"]) if h[0] <= day)
+-        return crit, windows, pk, scan
++        return crit, windows, pk, d["last_scan_day"]
+ 
+     def dep_view(self, dep_id, day=None):
+         d = self.deps[dep_id]

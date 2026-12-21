@@ -1,0 +1,12 @@
+diff --git a/stage-3/server.py b/stage-3/server.py
+--- a/stage-3/server.py
++++ b/stage-3/server.py
+@@ -327,7 +327,7 @@
+         if day not in cache:
+             out = []
+             for x in self.xhist:
+-                if x["opened_day"] <= day and (x["closed_day"] is None or x["closed_day"] > day):
++                if x["opened_day"] < day and (x["closed_day"] is None or x["closed_day"] > day):
+                     out.append({**x, "version": next(v for d, v in reversed(x["vers"]) if d <= day)})
+             out.sort(key=lambda x: (x["deployment_id"], x["advisory_id"]))
+             if len(cache) >= 8:

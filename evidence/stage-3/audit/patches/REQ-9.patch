@@ -1,0 +1,12 @@
+diff --git a/stage-3/planner_policy.py b/stage-3/planner_policy.py
+--- a/stage-3/planner_policy.py
++++ b/stage-3/planner_policy.py
+@@ -388,7 +388,7 @@
+         d = deps[dep_id] = _Dep(ctx, dep_id)
+         d.cands = _cands_for(d, set(), slots)
+     out, used, taken = [], 0, set()
+-    budget = [_NODES]
++    budget = [0]
+ 
+     def take(c):
+         nonlocal used

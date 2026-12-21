@@ -1,0 +1,12 @@
+diff --git a/stage-3/server.py b/stage-3/server.py
+--- a/stage-3/server.py
++++ b/stage-3/server.py
+@@ -280,7 +280,7 @@
+         rel = self.releases.get((eco, name))
+         if rel is None:
+             return ()
+-        r = rel.get(versions.key(eco, version))
++        r = next(iter(rel.values()), None)
+         return r[2] if r and (day is None or r[1] <= day) else ()
+ 
+     def via(self, dep_id, cache, day=None):

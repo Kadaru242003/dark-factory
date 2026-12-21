@@ -1,0 +1,12 @@
+diff --git a/stage-3/planner_policy.py b/stage-3/planner_policy.py
+--- a/stage-3/planner_policy.py
++++ b/stage-3/planner_policy.py
+@@ -172,7 +172,7 @@
+         def rget(p):
+             c = chosen.get(p)
+             return c[0] if c is not None else run.get(p)
+-        for q in (*self.moved, *chosen):
++        for q in (*chosen,):
+             k = rget(q)
+             for dep, lo, hi in ctx.needs(q, k):
+                 if not _ok(rget(dep), lo, hi):

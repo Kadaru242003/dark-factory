@@ -1,0 +1,12 @@
+diff --git a/stage-3/server.py b/stage-3/server.py
+--- a/stage-3/server.py
++++ b/stage-3/server.py
+@@ -291,7 +291,7 @@
+         pk = self.dep_at(dep_id, day)[2]
+         edges = {p: [(p[0], r["package"]) for r in self.requires_of(p[0], p[1], v, day)
+                      if (p[0], r["package"]) in pk] for p, v in pk.items()}
+-        required = {q for qs in edges.values() for q in qs}
++        required = set()
+         reach = {}
+         for top in sorted(p for p in pk if p not in required):
+             stack, seen = [top], {top}

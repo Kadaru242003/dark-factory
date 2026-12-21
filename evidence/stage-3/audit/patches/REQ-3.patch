@@ -1,0 +1,12 @@
+diff --git a/stage-3/server.py b/stage-3/server.py
+--- a/stage-3/server.py
++++ b/stage-3/server.py
+@@ -556,7 +556,7 @@
+         return ({"op": "release", **d},
+                 lambda: (201, {"release": {"ecosystem": d["ecosystem"], "package": d["package"],
+                                            "version": d["version"], "day": d["day"],
+-                                           "requires": d["requires"]}}))
++                                           "requires": d["requires"][:-1]}}))
+     return write_flow(ident, "POST", "/releases", headers, raw, validator, execute)
+ 
+ 

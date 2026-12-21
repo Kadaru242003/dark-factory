@@ -1,0 +1,12 @@
+diff --git a/stage-3/planner_policy.py b/stage-3/planner_policy.py
+--- a/stage-3/planner_policy.py
++++ b/stage-3/planner_policy.py
+@@ -460,7 +460,7 @@
+             # nothing gains, yet a set that closes an exposure still fits (rule 4)
+             top = max(s[0] for s in scored)
+             ties = sorted((s for s in scored if s[0] == top),
+-                          key=lambda s: (s[1], tuple(k for _p, k, _t in s[2][1]), s[2][2]))
++                          key=lambda s: (-s[1], tuple(k for _p, k, _t in s[2][1]), s[2][2]))
+             take(ties[0][2])
+             continue
+         # no narrow candidate fits: look exhaustively before leaving slots unused

@@ -1,0 +1,12 @@
+diff --git a/stage-3/server.py b/stage-3/server.py
+--- a/stage-3/server.py
++++ b/stage-3/server.py
+@@ -769,7 +769,7 @@
+     if "as_of" not in query:
+         return None
+     s = query["as_of"][0]
+-    if not re.fullmatch(r"[0-9]{1,9}", s) or not STATE.floor <= int(s) <= STATE.highest:
++    if not re.fullmatch(r"[0-9]{1,9}", s) or not STATE.floor <= int(s) <= STATE.highest + 1:
+         raise bad("as_of")
+     return int(s)
+ 

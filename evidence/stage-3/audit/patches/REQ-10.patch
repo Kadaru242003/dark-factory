@@ -1,0 +1,12 @@
+diff --git a/stage-3/planner_policy.py b/stage-3/planner_policy.py
+--- a/stage-3/planner_policy.py
++++ b/stage-3/planner_policy.py
+@@ -455,7 +455,7 @@
+                 sig = min(tuple(p for p, _k, _t in s[2][1]) for s in ties)
+                 ties = sorted((s for s in ties if tuple(p for p, _k, _t in s[2][1]) == sig),
+                               key=lambda s: (tuple(k for _p, k, _t in s[2][1]), s[2][2]))
+-                take(ties[len(ties) // 2][2])
++                take(ties[-1][2])
+                 continue
+             # nothing gains, yet a set that closes an exposure still fits (rule 4)
+             top = max(s[0] for s in scored)

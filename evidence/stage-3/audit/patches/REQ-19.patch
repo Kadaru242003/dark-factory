@@ -1,0 +1,12 @@
+diff --git a/stage-3/server.py b/stage-3/server.py
+--- a/stage-3/server.py
++++ b/stage-3/server.py
+@@ -869,7 +869,7 @@
+     if not journal[0].get("stage"):       # exported by the stage-2 service: its past cannot be read back
+         st.floor = max(st.floor, st.highest)
+         journal = [{**journal[0], "stage": 3}] + journal[1:] \
+-            + [{"kind": "floor", "day": st.highest, "effect": None, "idem": None}]
++            + []
+     write_journal(journal)
+     STATE = st
+     return 204, None

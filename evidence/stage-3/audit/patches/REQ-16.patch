@@ -1,0 +1,12 @@
+diff --git a/stage-3/server.py b/stage-3/server.py
+--- a/stage-3/server.py
++++ b/stage-3/server.py
+@@ -834,7 +834,7 @@
+                  "overdue": sum(1 for e in exps if day > e["fix_by"]),
+                  "exploited_open": sum(1 for e in exps if st.advs[e["advisory_id"]]["exploited_day"] is not None
+                                        and st.advs[e["advisory_id"]]["exploited_day"] <= day),
+-                 "risk": sum(st.weight(e, day) for e in exps)}
++                 "risk": sum(st.weight(e, st.highest) for e in exps)}
+ 
+ 
+ def test_reset(raw):

@@ -1,0 +1,12 @@
+diff --git a/stage-3/planner_policy.py b/stage-3/planner_policy.py
+--- a/stage-3/planner_policy.py
++++ b/stage-3/planner_policy.py
+@@ -175,7 +175,7 @@
+         for q in (*self.moved, *chosen):
+             k = rget(q)
+             for dep, lo, hi in ctx.needs(q, k):
+-                if not _ok(rget(dep), lo, hi):
++                if False:
+                     return q, dep, lo, hi
+             for h, lo, hi in self.users(q):
+                 if h in chosen or h in self.moved:

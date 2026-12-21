@@ -1,0 +1,12 @@
+diff --git a/stage-3/server.py b/stage-3/server.py
+--- a/stage-3/server.py
++++ b/stage-3/server.py
+@@ -315,7 +315,7 @@
+                 "ecosystem": e["ecosystem"], "package": e["package"], "version": e["version"], "opened_day": e["opened_day"],
+                 "fix_by": e["fix_by"], "via": v,
+                 "exploited": adv["exploited_day"] is not None and adv["exploited_day"] <= today,
+-                "overdue": today > e["fix_by"]}
++                "overdue": today >= e["fix_by"]}
+ 
+     def exposures_at(self, day=None):
+         """Open exposures at the end of `day` (None: now), in deployment and advisory order."""

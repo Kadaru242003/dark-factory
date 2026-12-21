@@ -1,0 +1,12 @@
+diff --git a/stage-3/server.py b/stage-3/server.py
+--- a/stage-3/server.py
++++ b/stage-3/server.py
+@@ -112,7 +112,7 @@
+ 
+ def v_requires(x, eco, own):
+     """The optional "requires" of a release: up to 10 requirements on other packages of the same ecosystem."""
+-    if not isinstance(x, list) or len(x) > 10:
++    if not isinstance(x, list) or len(x) > 11:
+         raise bad("requires")
+     out, seen = [], set()
+     for r in x:

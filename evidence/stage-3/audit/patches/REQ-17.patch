@@ -1,0 +1,12 @@
+diff --git a/stage-3/server.py b/stage-3/server.py
+--- a/stage-3/server.py
++++ b/stage-3/server.py
+@@ -808,7 +808,7 @@
+     day = v_as_of(query)
+     rows = []
+     for e in STATE.exposures_at(day):
+-        if dep_id is not None and e["deployment_id"] != dep_id:
++        if dep_id is not None and day is None and e["deployment_id"] != dep_id:
+             continue
+         if ident[0] == "team" and STATE.deps[e["deployment_id"]]["team_id"] != ident[1]:
+             continue

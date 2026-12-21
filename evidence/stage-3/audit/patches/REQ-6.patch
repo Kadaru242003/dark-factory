@@ -1,0 +1,12 @@
+diff --git a/stage-3/server.py b/stage-3/server.py
+--- a/stage-3/server.py
++++ b/stage-3/server.py
+@@ -300,7 +300,7 @@
+                     if q not in seen:
+                         seen.add(q)
+                         stack.append(q)
+-            for q in seen:
++            for q in seen - {top}:
+                 reach.setdefault(q, set()).add(top[1])
+         got = cache[dep_id] = {p: sorted(n) for p, n in reach.items()}
+         return got
