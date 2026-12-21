@@ -1,6 +1,6 @@
 """Plan selection (the scored choice). Pure: no HTTP or storage types.
 
-select_plan(day, slots, deployments, advisories, releases, exposures, frozen, vkey)
+select_plan(day, slots, deployments, advisories, releases, exposures, frozen, vkey, requires)
   pkg is the tuple (ecosystem, name) everywhere.
   deployments: {id: {"criticality": int, "windows": [int], "packages": {pkg: version_text}}}
   advisories:  {id: {"pkg", "ranges": [{"introduced","fixed"}], "severity", "exploited_day"}}
@@ -8,22 +8,31 @@ select_plan(day, slots, deployments, advisories, releases, exposures, frozen, vk
   exposures:   [{"deployment_id","advisory_id","pkg","version","opened_day","fix_by"}]
   frozen:      ids of deployments frozen on `day`
   vkey(ecosystem, text) -> ordered key of a version in that ecosystem (equal key = same version)
-returns [(deployment_id, pkg, version_text)] obeying spec rules 3 and 4: upgrades take at most
-`slots` slots (a plain upgrade takes one slot; upgrades of one other-ecosystem package to one
-version share one), at most one upgrade per (deployment, package), only unfrozen deployments in
-their windows, only to a released, unyanked version newer than the one running, and fewer than
-`slots` slots only when no further upgrade would close an open exposure.
+  requires:    {pkg: [(version_text, [(dep_pkg, {"introduced": text|None, "fixed": text|None})])]}
+               for every released version, yanked ones too; a missing release requires nothing
+returns [(deployment_id, pkg, version_text)] obeying spec rules 3 and 4 of stages 1 to 3:
+upgrades take at most `slots` slots (a plain upgrade takes one slot; upgrades of one other-ecosystem
+package to one version share one), at most one upgrade per (deployment, package), only unfrozen
+deployments in their windows, only to a released, unyanked version newer than the one running,
+after a deployment's upgrades are carried out together every requirement of and on an upgraded
+package holds, and fewer than `slots` slots only when no set of upgrades of one deployment that
+rule 3 allows to be added would close an open exposure.
 
-select_plan (the served policy): for each (deployment, package) every closing version has a net
-gain (weight of exposures it closes minus weight of exposures it would open). Upgrades that
-share a slot form a group; groups are taken greedily by the gain of their unassigned members
-until the slots are used or nothing closes (rule 4). Among equal groups of one package it takes
-the middle version, which hedges against advisories not yet published. select_baseline is the
-section 14 starting policy, kept for measurement only.
+select_plan (the served policy): a candidate is a set of upgrades of one deployment (one upgrade
+that breaks no requirement, or that upgrade with the repairs rule 3 needs). Its value is the weight
+of the exposures it closes minus the weight of the ones it would open, plus the value it brings to
+other deployments through slots it shares. The best value per new slot is taken until the slots are
+used or nothing closes (rule 4, checked by an exact search at the end). Among equal candidates it
+takes the middle version, which hedges against advisories not yet published.
+select_baseline is the stage 3 starting policy, kept for measurement only.
 """
-import heapq
-
 from weights import weight
+
+_NODES = 60000          # exact-search node budget for one select_plan call
+_GEN_NODES = 250        # node budget of the narrow search for one candidate
+SAMPLE = 2              # closing versions searched at each end when a single upgrade breaks a requirement
+DEPTH = 5
+REGEN = True               # most upgrades in a set the narrow search builds
 
 
 class _Keys:
@@ -46,137 +55,389 @@ def _covered(vk, eco, key, ranges):
     return False
 
 
-def _sorted_releases(releases, vk):
-    out = {}
-    for pkg, texts in releases.items():
-        out[pkg] = sorted(((vk(pkg[0], t), t) for t in texts), key=lambda x: x[0])
-    return out
+def _ok(key, lo, hi):
+    return key is not None and (lo is None or key >= lo) and (hi is None or key < hi)
 
 
-def select_baseline(day, slots, deployments, advisories, releases, exposures, frozen, vkey):
-    vk = _Keys(vkey)
-    rel = _sorted_releases(releases, vk)
-    ranked = []
-    for e in exposures:
-        dep_id = e["deployment_id"]
-        dep = deployments[dep_id]
-        if dep_id in frozen or day % 7 not in dep["windows"]:
-            continue
-        adv = advisories[e["advisory_id"]]
-        pkg = e["pkg"]
-        run = vk(pkg[0], e["version"])
-        closers = [(k, t) for k, t in rel.get(pkg, ()) if k > run
-                   and not _covered(vk, pkg[0], k, adv["ranges"])]
-        if closers:
-            w = weight(dep["criticality"], adv["severity"], adv["exploited_day"], e["fix_by"], day)
-            ranked.append((-w, dep_id, e["advisory_id"], pkg, closers))
-    ranked.sort(key=lambda r: r[:3])
-    chosen, seen, shared, used = [], set(), set(), 0
-    for _, dep_id, _adv, pkg, closers in ranked:
-        if used >= slots:
-            break
-        if (dep_id, pkg) in seen:
-            continue
-        for k, t in closers:
-            own = pkg[0] != "plain" and (pkg, k) in shared
-            if own or used + 1 <= slots:
-                seen.add((dep_id, pkg))
-                chosen.append((dep_id, pkg, t))
-                if not own:
-                    used += 1
-                    if pkg[0] != "plain":
-                        shared.add((pkg, k))
-                break
-    return chosen
+class _Ctx:
+    def __init__(self, day, slots, deployments, advisories, releases, exposures, frozen, vkey, requires):
+        self.day, self.slots = day, slots
+        self.vk = _Keys(vkey)
+        self.advisories = advisories
+        self.deployments = deployments
+        self.rel = {pkg: sorted(((self.vk(pkg[0], t), t) for t in texts), key=lambda x: x[0])
+                    for pkg, texts in releases.items()}
+        self.reqk = {}
+        for pkg, rows in (requires or {}).items():
+            table = self.reqk.setdefault(pkg, {})
+            for text, needs in rows:
+                if not needs:
+                    continue
+                k = self.vk(pkg[0], text)
+                if k not in table:
+                    table[k] = [(dep, None if r["introduced"] is None else self.vk(pkg[0], r["introduced"]),
+                                 None if r["fixed"] is None else self.vk(pkg[0], r["fixed"]))
+                                for dep, r in needs]
+        self.by_pair = {}
+        for e in exposures:
+            d = e["deployment_id"]
+            if d not in frozen and day % 7 in deployments[d]["windows"]:
+                self.by_pair.setdefault((d, e["pkg"]), []).append(e)
+        self.adv_by_pkg = {}
+        for aid, a in advisories.items():
+            self.adv_by_pkg.setdefault(a["pkg"], []).append((aid, a))
+        self.gains = {}
 
+    def needs(self, pkg, key):
+        t = self.reqk.get(pkg)
+        return t.get(key, ()) if t else ()
 
-def select_plan(day, slots, deployments, advisories, releases, exposures, frozen, vkey, requires=None):
-    if slots <= 0:
-        return []
-    vk = _Keys(vkey)
-    rel = _sorted_releases(releases, vk)
-    by_pair = {}
-    for e in exposures:
-        dep_id = e["deployment_id"]
-        if dep_id not in frozen and day % 7 in deployments[dep_id]["windows"]:
-            by_pair.setdefault((dep_id, e["pkg"]), []).append(e)
-    adv_by_pkg = {}
-    for aid, a in advisories.items():
-        adv_by_pkg.setdefault(a["pkg"], []).append((aid, a))
-    # groups: (pkg, version index, pair-or-None) -> {pair: (gain, text)}
-    groups = {}
-    pkg_order = {}
-    for (dep_id, pkg), exps in by_pair.items():
+    def group(self, d, pkg, key):
+        return ("P", d, pkg) if pkg[0] == "plain" else (pkg, key)
+
+    def move_gain(self, d, pkg, key):
+        ck = (d, pkg, key)
+        g = self.gains.get(ck)
+        if g is not None:
+            return g
         eco = pkg[0]
-        crit = deployments[dep_id]["criticality"]
-        run = vk(eco, exps[0]["version"])
-        open_ids = {e["advisory_id"] for e in exps}
-        others = [a for aid, a in adv_by_pkg.get(pkg, ()) if aid not in open_ids]
-        pkg_order.setdefault(pkg, len(pkg_order))
-        for vi, (k, t) in enumerate(rel.get(pkg, ())):
+        crit = self.deployments[d]["criticality"]
+        exps = self.by_pair.get((d, pkg), ())
+        open_ids = set()
+        closed = 0
+        for e in exps:
+            a = self.advisories[e["advisory_id"]]
+            open_ids.add(e["advisory_id"])
+            if not _covered(self.vk, eco, key, a["ranges"]):
+                closed += weight(crit, a["severity"], a["exploited_day"], e["fix_by"], self.day)
+        opened = 0
+        for aid, a in self.adv_by_pkg.get(pkg, ()):
+            if aid not in open_ids and _covered(self.vk, eco, key, a["ranges"]):
+                opened += weight(crit, a["severity"], a["exploited_day"], self.day, self.day)
+        g = self.gains[ck] = closed - opened
+        return g
+
+
+class _Dep:
+    def __init__(self, ctx, dep_id):
+        self.ctx, self.id = ctx, dep_id
+        pk = ctx.deployments[dep_id]["packages"]
+        self.run = {p: ctx.vk(p[0], v) for p, v in pk.items()}
+        self.moved = set()
+        self.cands = []
+        self.exhausted = False
+        self._users = None
+
+    def users(self, q):
+        if self._users is None:
+            u = {}
+            for h, k in self.run.items():
+                for dep, lo, hi in self.ctx.needs(h, k):
+                    u.setdefault(dep, []).append((h, lo, hi))
+            self._users = u
+        return self._users.get(q, ())
+
+    def problem(self, chosen):
+        """First requirement of or on a moved package that would not hold, else None."""
+        run, ctx = self.run, self.ctx
+
+        def rget(p):
+            c = chosen.get(p)
+            return c[0] if c is not None else run.get(p)
+        for q in (*self.moved, *chosen):
+            k = rget(q)
+            for dep, lo, hi in ctx.needs(q, k):
+                if not _ok(rget(dep), lo, hi):
+                    return q, dep, lo, hi
+            for h, lo, hi in self.users(q):
+                if h in chosen or h in self.moved:
+                    continue
+                if not _ok(k, lo, hi):
+                    return h, q, lo, hi
+        return None
+
+    def apply(self, moves):
+        for pkg, key, _t in moves:
+            self.run[pkg] = key
+            self.moved.add(pkg)
+        self._users = None
+        self.exhausted = False
+
+    def closers(self, pkg):
+        ctx = self.ctx
+        exps = ctx.by_pair.get((self.id, pkg), ())
+        run = self.run[pkg]
+        out = []
+        for k, t in ctx.rel.get(pkg, ()):
             if k <= run:
                 continue
-            closed, any_close = 0, False
             for e in exps:
-                a = advisories[e["advisory_id"]]
-                if not _covered(vk, eco, k, a["ranges"]):
-                    any_close = True
-                    closed += weight(crit, a["severity"], a["exploited_day"], e["fix_by"], day)
-            if not any_close:
-                continue
-            opened = sum(weight(crit, a["severity"], a["exploited_day"], day, day)
-                         for a in others if _covered(vk, eco, k, a["ranges"]))
-            gk = (pkg, vi, (dep_id, pkg) if eco == "plain" else None)
-            groups.setdefault(gk, {})[(dep_id, pkg)] = (closed - opened, t)
-    assigned, out, used, taken = set(), [], 0, set()
+                if not _covered(ctx.vk, pkg[0], k, ctx.advisories[e["advisory_id"]]["ranges"]):
+                    out.append((k, t))
+                    break
+        return out
 
-    def marginal(gk):
-        gains = [g for pair, (g, _) in groups[gk].items() if pair not in assigned]
-        if not gains:
-            return None
-        pos = sum(g for g in gains if g > 0)
-        return pos if pos > 0 else max(gains)
 
-    heap = []
-    for gk in groups:
-        m = marginal(gk)
-        heap.append((-m, pkg_order[gk[0]], gk[1], gk[2] or ("",), gk))
-    heapq.heapify(heap)
-    while heap and used < slots:
-        top = heapq.heappop(heap)
-        m = marginal(top[4])
-        if m is None:
-            continue
-        if -m != top[0]:
-            heapq.heappush(heap, (-m, top[1], top[2], top[3], top[4]))
-            continue
-        ties = [top]
-        held = []
-        while heap and heap[0][0] == top[0] and heap[0][1] == top[1] and heap[0][3] == top[3]:
-            e = heapq.heappop(heap)
-            m2 = marginal(e[4])
-            if m2 is None:
-                continue
-            if -m2 != e[0]:
-                heapq.heappush(heap, (-m2, e[1], e[2], e[3], e[4]))
+def _cost(chosen, d, taken):
+    n = 0
+    ctx = d.ctx
+    for pkg, (key, _t) in chosen.items():
+        if ctx.group(d.id, pkg, key) not in taken:
+            n += 1
+    return n
+
+
+def _search(d, seed, rem, taken, depth_limit, max_sol, budget, wide):
+    """Sets of upgrades of `d` that contain `seed` = (pkg, (key, text)) and that rule 3 allows to
+    be added, the fewest upgrades first. Each package once; a requirement left broken is mended by
+    moving the required package into its range or the requiring one to a newer release."""
+    ctx = d.ctx
+    sols = []
+
+    def options(lst):
+        if wide or len(lst) <= 4:
+            return lst
+        return lst[:3] + lst[-1:]
+
+    for depth in range(1, depth_limit + 1):
+        seen = set()
+
+        def dfs(chosen):
+            if len(sols) >= max_sol or budget[0] <= 0:
+                return
+            budget[0] -= 1
+            fk = frozenset((p, c[0]) for p, c in chosen.items())
+            if fk in seen:
+                return
+            seen.add(fk)
+            if _cost(chosen, d, taken) > rem:
+                return
+            prob = d.problem(chosen)
+            if prob is None:
+                sols.append(dict(chosen))
+                return
+            if len(chosen) >= depth:
+                return
+            holder, dep, lo, hi = prob
+            opts = []
+            if dep in d.run and dep not in d.moved and dep not in chosen:
+                r0 = d.run[dep]
+                opts += [(dep, kt) for kt in options([kt for kt in ctx.rel.get(dep, ())
+                                                      if kt[0] > r0 and _ok(kt[0], lo, hi)])]
+            if holder not in d.moved and holder not in chosen and holder in d.run:
+                r0 = d.run[holder]
+                opts += [(holder, kt) for kt in options([kt for kt in ctx.rel.get(holder, ())
+                                                         if kt[0] > r0])]
+            for p, kt in opts:
+                chosen[p] = kt
+                dfs(chosen)
+                del chosen[p]
+                if len(sols) >= max_sol or budget[0] <= 0:
+                    return
+        dfs({seed[0]: seed[1]})
+        if sols or budget[0] <= 0:
+            break
+    return sols
+
+
+def _cands_for(d, taken, rem):
+    """Narrow candidate generation for deployment `d` in its current state."""
+    ctx = d.ctx
+    out, seen = [], set()
+    pkgs = sorted(p for p in ctx.pair_index.get(d.id, ()) if p in d.run and p not in d.moved)
+    for pkg in pkgs:
+        closers = d.closers(pkg)
+        for ci, (key, text) in enumerate(closers):
+            chosen = {pkg: (key, text)}
+            if d.problem(chosen) is None:
+                sols = [chosen]
             else:
-                ties.append(e)
-        ties.sort(key=lambda x: (x[2], x[3]))
-        pick = ties[len(ties) // 2]
-        for e in ties:
-            if e is not pick:
-                held.append(e)
-        for e in held:
-            heapq.heappush(heap, e)
-        members = [(pair, g, t) for pair, (g, t) in groups[pick[4]].items() if pair not in assigned]
-        pos = [x for x in members if x[1] > 0] or [max(members, key=lambda x: x[1])]
-        for pair, _g, t in pos:
-            assigned.add(pair)
-            out.append((pair[0], pair[1], t))
-        if pick[4] not in taken:
-            taken.add(pick[4])
-            used += 1
-        left = marginal(pick[4])
-        if left is not None:      # members with no gain stay candidates (rule 4)
-            heapq.heappush(heap, (-left, pick[1], pick[2], pick[3], pick[4]))
+                if not (ci < SAMPLE or ci >= len(closers) - SAMPLE):
+                    continue
+                sols = _search(d, (pkg, (key, text)), ctx.slots, set(), DEPTH, 2, [_GEN_NODES], False)
+            for s in sols:
+                fk = frozenset((p, c[0]) for p, c in s.items())
+                if fk in seen:
+                    continue
+                seen.add(fk)
+                moves = tuple(sorted((p, c[0], c[1]) for p, c in s.items()))
+                gain = sum(ctx.move_gain(d.id, p, k) for p, k, _t in moves)
+                out.append((gain, moves, d.id, [ctx.group(d.id, p, k) for p, k, _t in moves]))
     return out
+
+
+def select_plan(day, slots, deployments, advisories, releases, exposures, frozen, vkey,
+                requires=None):
+    if slots <= 0:
+        return []
+    ctx = _Ctx(day, slots, deployments, advisories, releases, exposures, frozen, vkey, requires)
+    ctx.pair_index = {}
+    for (dep_id, pkg) in ctx.by_pair:
+        ctx.pair_index.setdefault(dep_id, []).append(pkg)
+    deps = {}
+    for dep_id in sorted(ctx.pair_index):
+        d = deps[dep_id] = _Dep(ctx, dep_id)
+        d.cands = _cands_for(d, set(), slots)
+    out, used, taken = [], 0, set()
+    budget = [_NODES]
+
+    def take(c):
+        nonlocal used
+        d = deps[c[2]]
+        for g in c[3]:
+            if g not in taken:
+                taken.add(g)
+                used += 1
+        for p, k, t in c[1]:
+            out.append((c[2], p, t))
+        d.apply(c[1])
+        if REGEN:
+            d.cands = _cands_for(d, taken, slots - used)
+        else:
+            keep = []
+            for o in d.cands:
+                chosen = {p: (k, t) for p, k, t in o[1]}
+                if not any(p in d.moved for p in chosen) and d.problem(chosen) is None:
+                    keep.append(o)
+            d.cands = keep
+
+    while True:
+        rem = slots - used
+        free = {}
+        entries = []
+        bonus = {}
+        for d in deps.values():
+            for c in d.cands:
+                u = [g for g in c[3] if g not in taken]
+                n = len(u)
+                if n == 0:
+                    if c[0] > 0 and (c[2] not in free or c[0] > free[c[2]][0]):
+                        free[c[2]] = c
+                elif n <= rem:
+                    entries.append((c, u, n))
+                    if n == 1 and u[0][0] != "P" and c[0] > 0:
+                        b = bonus.setdefault(u[0], {})
+                        if c[0] > b.get(c[2], 0):
+                            b[c[2]] = c[0]
+        if free:
+            for dep_id in sorted(free):
+                take(free[dep_id])
+            continue
+        if rem <= 0:
+            break
+        if entries:
+            scored = []
+            for c, u, n in entries:
+                v = c[0]
+                for g in u:
+                    b = bonus.get(g)
+                    if b:
+                        v += sum(b.values()) - b.get(c[2], 0)
+                scored.append((v, n, c))
+            pos = [s for s in scored if s[0] > 0]
+            if pos:
+                best = max(round(s[0] / s[1], 6) for s in pos)
+                ties = [s for s in pos if round(s[0] / s[1], 6) == best]
+                sig = min(tuple(p for p, _k, _t in s[2][1]) for s in ties)
+                ties = sorted((s for s in ties if tuple(p for p, _k, _t in s[2][1]) == sig),
+                              key=lambda s: (tuple(k for _p, k, _t in s[2][1]), s[2][2]))
+                take(ties[len(ties) // 2][2])
+                continue
+            # nothing gains, yet a set that closes an exposure still fits (rule 4)
+            top = max(s[0] for s in scored)
+            ties = sorted((s for s in scored if s[0] == top),
+                          key=lambda s: (s[1], tuple(k for _p, k, _t in s[2][1]), s[2][2]))
+            take(ties[0][2])
+            continue
+        # no narrow candidate fits: look exhaustively before leaving slots unused
+        found = None
+        for dep_id in sorted(ctx.pair_index):
+            d = deps[dep_id]
+            if d.exhausted:
+                continue
+            for pkg in sorted(p for p in ctx.pair_index[dep_id] if p in d.run and p not in d.moved):
+                for key, text in d.closers(pkg):
+                    sols = _search(d, (pkg, (key, text)), rem, taken, 8, 1, budget, True)
+                    if sols:
+                        moves = tuple(sorted((p, c[0], c[1]) for p, c in sols[0].items()))
+                        found = (sum(ctx.move_gain(dep_id, p, k) for p, k, _t in moves), moves, dep_id,
+                                 [ctx.group(dep_id, p, k) for p, k, _t in moves])
+                        break
+                if found:
+                    break
+            if found:
+                break
+            d.exhausted = True
+            if budget[0] <= 0:
+                break
+        if found is None:
+            break
+        take(found)
+    return out
+
+
+def select_baseline(day, slots, deployments, advisories, releases, exposures, frozen, vkey,
+                    requires=None):
+    """Stage 3 starting policy (measurement only)."""
+    ctx = _Ctx(day, slots, deployments, advisories, releases, exposures, frozen, vkey, requires)
+    deps, ranked = {}, []
+    for (dep_id, pkg), exps in ctx.by_pair.items():
+        d = deps.get(dep_id)
+        if d is None:
+            d = deps[dep_id] = _Dep(ctx, dep_id)
+        crit = deployments[dep_id]["criticality"]
+        for e in exps:
+            a = advisories[e["advisory_id"]]
+            if any(k > d.run[pkg] and not _covered(ctx.vk, pkg[0], k, a["ranges"])
+                   for k, _t in ctx.rel.get(pkg, ())):
+                w = weight(crit, a["severity"], a["exploited_day"], e["fix_by"], day)
+                ranked.append((-w, dep_id, e["advisory_id"], pkg))
+    ranked.sort(key=lambda r: r[:3])
+    out, used, taken = [], 0, set()
+    budget = [10 ** 9]
+
+    def add(d, chosen):
+        nonlocal used
+        for pkg, (key, text) in sorted(chosen.items()):
+            g = ctx.group(d.id, pkg, key)
+            if g not in taken:
+                taken.add(g)
+                used += 1
+            out.append((d.id, pkg, text))
+        d.apply([(p, c[0], c[1]) for p, c in chosen.items()])
+
+    def closing(d, pkg, adv):
+        return [(k, t) for k, t in ctx.rel.get(pkg, ())
+                if k > d.run[pkg] and not _covered(ctx.vk, pkg[0], k, adv["ranges"])]
+
+    while True:
+        moved = False
+        for _w, dep_id, aid, pkg in ranked:
+            d = deps[dep_id]
+            if pkg in d.moved:
+                continue
+            for k, t in closing(d, pkg, advisories[aid]):
+                chosen = {pkg: (k, t)}
+                if _cost(chosen, d, taken) + used <= slots and d.problem(chosen) is None:
+                    add(d, chosen)
+                    moved = True
+                    break
+            if moved:
+                break
+        if moved:
+            continue
+        for _w, dep_id, aid, pkg in ranked:
+            d = deps[dep_id]
+            if pkg in d.moved:
+                continue
+            best = None
+            for k, t in closing(d, pkg, advisories[aid]):
+                sols = _search(d, (pkg, (k, t)), slots - used, taken, 8, 1, budget, True)
+                if sols and (best is None or len(sols[0]) < len(best)):
+                    best = sols[0]
+            if best:
+                add(d, best)
+                moved = True
+                break
+        if not moved:
+            return out
