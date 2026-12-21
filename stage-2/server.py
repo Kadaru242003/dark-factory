@@ -5,6 +5,7 @@ import os
 import re
 import sys
 import threading
+from typing import NamedTuple
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
@@ -79,10 +80,6 @@ def v_ver(x, eco="plain"):
     return x
 
 
-def vkey(eco, text):
-    return versions.key(eco, text)
-
-
 def v_crit(x):
     if not is_int(x) or not 1 <= x <= 5:
         raise bad("criticality")
@@ -107,7 +104,7 @@ def v_ranges(x, eco="plain"):
             v_ver(lo, eco)
         if hi is not None:
             v_ver(hi, eco)
-        if lo is not None and hi is not None and vkey(eco, lo) >= vkey(eco, hi):
+        if lo is not None and hi is not None and versions.key(eco, lo) >= versions.key(eco, hi):
             raise bad("introduced must be older than fixed")
         out.append({"introduced": lo, "fixed": hi})
     return out
@@ -163,7 +160,7 @@ class State:
     def _match(self, adv, running):
         eco = adv["ecosystem"]
         v = running.get((eco, adv["package"]))
-        return v is not None and versions.in_any(eco, vkey(eco, v), adv["ranges"])
+        return v is not None and versions.in_any(eco, versions.key(eco, v), adv["ranges"])
 
     def _open(self, dep_id, adv, day):
         running = self.deps[dep_id]["packages"][(adv["ecosystem"], adv["package"])]
@@ -196,10 +193,10 @@ class State:
         op, day = e["op"], e["day"]
         if op == "release":
             eco = e.get("ecosystem", "plain")
-            self.releases.setdefault((eco, e["package"]), {})[vkey(eco, e["version"])] = (e["version"], day)
+            self.releases.setdefault((eco, e["package"]), {})[versions.key(eco, e["version"])] = (e["version"], day)
         elif op == "yank":
             eco = e.get("ecosystem", "plain")
-            self.yanked.add((eco, e["package"], vkey(eco, e["version"])))
+            self.yanked.add((eco, e["package"], versions.key(eco, e["version"])))
         elif op == "freeze":
             self.deps[e["deployment_id"]]["freezes"].append((e["from"], e["until"]))
         elif op == "advisory":
@@ -461,7 +458,7 @@ def ep_release(ident, headers, raw):
                 "day": v_day(b["day"])}
 
     def execute(d):
-        if vkey(d["ecosystem"], d["version"]) in STATE.releases.get((d["ecosystem"], d["package"]), {}):
+        if versions.key(d["ecosystem"], d["version"]) in STATE.releases.get((d["ecosystem"], d["package"]), {}):
             raise Api(409, "already_released", "already released")
         return ({"op": "release", **d},
                 lambda: (201, {"release": {"ecosystem": d["ecosystem"], "package": d["package"],
@@ -477,7 +474,7 @@ def ep_yank(ident, headers, raw):
                 "day": v_day(b["day"])}
 
     def execute(d):
-        eco, k = d["ecosystem"], vkey(d["ecosystem"], d["version"])
+        eco, k = d["ecosystem"], versions.key(d["ecosystem"], d["version"])
         rel = STATE.releases.get((eco, d["package"]), {}).get(k)
         if rel is None:
             raise Api(409, "unknown_release", "version not released")
@@ -572,7 +569,7 @@ def ep_scan(ident, dep_id, headers, raw):
 
     def execute(d):
         for p in d["packages"]:
-            if vkey(p["ecosystem"], p["version"]) not in STATE.releases.get((p["ecosystem"], p["package"]), {}):
+            if versions.key(p["ecosystem"], p["version"]) not in STATE.releases.get((p["ecosystem"], p["package"]), {}):
                 raise Api(409, "unknown_release", "package version not released")
         return ({"op": "scan", "deployment_id": dep_id, **d},
                 lambda: (200, {"deployment": STATE.dep_view(dep_id)}))
@@ -625,6 +622,14 @@ def ep_token(ident, headers, raw):
     return write_flow(ident, "POST", "/tokens", headers, raw, validator, execute)
 
 
+class PlanInputs(NamedTuple):
+    deployments: dict
+    advisories: dict
+    releases: dict
+    exposures: list
+    frozen: set
+
+
 def plan_inputs(day):
     """(deployments, advisories, releases, exposures) as plain dicts/lists for select_plan."""
     st = STATE
@@ -638,7 +643,7 @@ def plan_inputs(day):
         live = sorted(k for k in vs if (eco, pkg, k) not in st.yanked)
         if live:
             releases[(eco, pkg)] = [vs[k][0] for k in live]
-    return deployments, advisories, releases, exposures, frozen, versions.key
+    return PlanInputs(deployments, advisories, releases, exposures, frozen)
 
 
 def ep_plan(ident, headers, raw):
@@ -651,7 +656,7 @@ def ep_plan(ident, headers, raw):
     def execute(d):
         if d["day"] in STATE.plans:
             raise Api(409, "already_planned", "day already planned")
-        chosen = select_plan(d["day"], d["slots"], *plan_inputs(d["day"]))
+        chosen = select_plan(d["day"], d["slots"], *plan_inputs(d["day"]), versions.key)
         ups = [{"deployment_id": a, "ecosystem": p[0], "package": p[1], "version": v} for a, p, v in chosen]
         return ({"op": "plan", "day": d["day"], "slots": d["slots"], "upgrades": ups},
                 lambda: (201, {"plan": {"day": d["day"], "slots": d["slots"], "upgrades": ups}}))
