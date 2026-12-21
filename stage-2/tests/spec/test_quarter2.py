@@ -226,3 +226,71 @@ class Quarter2(Base):
                 touched.add(u["deployment_id"])
             for dep in touched:
                 scan(dep, [(k[0], k[1], v) for k, v in sorted(runc[dep].items())], day)
+
+
+def audit_quarter(tc, seed, slots):
+    """every plan of a quarter obeys rules 3 and 4 (slots used < slots only if nothing more closes)"""
+    from test_plans2 import check_plan2
+    deps, run, advs, yanks, freezes = build(seed)
+    reset({"teams": [{"team_id": "t1", "token": T1}, {"team_id": "t2", "token": T2}], "deployments": deps,
+           "feed_token": FEED, "scanner_token": SCAN, "ops_token": OPS})
+    for (e, p) in PKGS:
+        for v in POOL[e]:
+            release(p, v, 0, eco=e)
+    win = {d["deployment_id"]: set(d["windows"]) for d in deps}
+    runc = {k: dict(v) for k, v in run.items()}
+    frozen, yanked = {}, set()
+    for dep, pk in runc.items():
+        scan(dep, [(k[0], k[1], v) for k, v in sorted(pk.items())], 0)
+    published = []
+    for day in range(DAYS):
+        for a in advs:
+            if a["pub"] == day:
+                advisory(a["id"], a["key"][1], [rng(i, f) for i, f in a["ranges"]], a["sev"], 100, day, eco=a["key"][0])
+                published.append(a)
+        for y in yanks:
+            if y["day"] == day:
+                yank(y["key"][1], y["ver"], day, eco=y["key"][0])
+                yanked.add((y["key"][0], y["key"][1], y["ver"]))
+        for f in freezes:
+            if f["day"] == day:
+                freeze(f["dep"], f["from"], f["until"], day)
+                frozen.setdefault(f["dep"], set()).update(range(f["from"], f["until"] + 1))
+        s, b = plan(day, slots)
+        tc.assertEqual(s, 201, b)
+        running = {(d, k[0], k[1]): v for d, pk in runc.items() for k, v in pk.items()}
+        released = {(e, p): list(POOL[e]) for (e, p) in PKGS}
+        used = check_plan2(tc, b["plan"], day, slots, running, released, win, frozen, yanked)
+        planned = {(u["deployment_id"], u["ecosystem"], u["package"]) for u in b["plan"]["upgrades"]}
+        if used < slots:
+            for a in published:
+                eco, pkg = a["key"]
+                for d, pk in runc.items():
+                    if a["key"] not in pk or (d, eco, pkg) in planned:
+                        continue
+                    cur = pk[a["key"]]
+                    if not inside(eco, cur, a["ranges"]) or day % 7 not in win[d] or day in frozen.get(d, ()):
+                        continue
+                    ok = [v for v in POOL[eco] if cmp(eco, v, cur) > 0 and (eco, pkg, v) not in yanked
+                          and not inside(eco, v, a["ranges"])]
+                    tc.assertFalse(ok, "seed %d day %d: %d of %d slots used while %s %s %s on %s could close %s via %s"
+                                   % (seed, day, used, slots, eco, pkg, cur, d, a["id"], ok))
+        touched = set()
+        for u in b["plan"]["upgrades"]:
+            runc[u["deployment_id"]][(u["ecosystem"], u["package"])] = u["version"]
+            touched.add(u["deployment_id"])
+        for dep in touched:
+            scan(dep, [(k[0], k[1], v) for k, v in sorted(runc[dep].items())], day)
+
+
+class Rule4(Base):
+    def test_req_18_no_unused_slot_while_a_closing_upgrade_exists_small_slots(self):
+        for seed in range(6):
+            with self.subTest(seed=seed):
+                audit_quarter(self, seed, 3)
+
+    def test_req_18_no_unused_slot_while_a_closing_upgrade_exists_many_slots(self):
+        for seed in range(6):
+            for slots in (8, 18, 40):
+                with self.subTest(seed=seed, slots=slots):
+                    audit_quarter(self, seed, slots)
