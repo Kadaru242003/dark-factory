@@ -20,3 +20,4 @@ One line per lesson, added by the auditor after each VERIFY FAIL or missed fault
 - Restart and import state that decides what can be read back must be tested after a restart, not only in the same process, because an in-memory value can hide a value that was never saved.
 - A set of choices judged as one set needs a case where each choice alone passes and the set fails, or the per-choice check goes unnoticed.
 - A fault whose clean clone checkout fails on repeated runs is an environment failure; record it as not counted and rerun on a host where the checkout works, rather than counting it as caught.
+- A fault batch must not run while another job is measuring timing on the same host, even one that started after the timing record was committed, because a timing-sensitive test then fails on every run and the verdicts are void.

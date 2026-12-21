@@ -39,3 +39,10 @@ NOT CAUGHT: 7 of 20 faults. Missed by their own requirement's test: REQ-1, REQ-8
 Notes:
 - The REQ-12 failure is an environment problem in the local clone checkout. A fresh manual clone and checkout of 5b26b11 succeeds. It must be rerun on a host where the clone checkout works before REQ-12 can be counted.
 - No application code or tests were committed by the auditor.
+
+## Round 1 corrections (added after VERIFY FAIL at c1f2ea08)
+
+- The round 1 batch ran from 09:25 to 09:33, which overlapped the verifier's rescore on the same host. `test_req_21_s1_35_volume_timing` failed on every fault run, while the base check passed. Round 1 verdicts that depend on a timing-sensitive run are therefore not reliable. The batch must be run again on a host with no other job running.
+- The `REQ-6` row in `evidence/stage-3/faults.csv` contains a line break inside its failing-test field, which splits it into two physical lines. The `REQ-5` row is then read as part of it. The row is left as written by the batch and will be replaced by the round 2 batch rather than hand-edited.
+- `REQ-12` has only `caught-build` rows from the clone checkout failure ("unable to read tree"). It is not counted. It needs a clean rerun in round 2.
+- Round 2 plan: run all 20 faults on the next candidate named by the verifier, on a host with no other job running, after the verifier's timing record is committed.
