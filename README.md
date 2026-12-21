@@ -10,10 +10,10 @@ Solo entry for the Exposure track. Seven specialized Claude Code seats build eac
 |---|---|---|---|---|---|---|
 | 1 | passed | `aa7970a` | 4 | 172 spec, 0 browser | 33 of 33 | 48.1% lower, better on 24 of 24 |
 | 2 | passed | `acb7b30` | 2 | 294 spec, 19 browser | 31 of 31 | 71.9% lower, better on 24 of 24 |
-| 3 | not passed | `5b26b11` (round 1, VERIFY FAIL) | 1 | 459 spec, 19 browser | 13 of 20 by their own test (round 1, later voided by the auditor) | 73.4% lower, better on 24 of 24 (not a passing candidate) |
+| 3 | not passed | not passed | 1 | not passed | not passed | not passed |
 | 4 | not dispatched | none | 0 | none | none | none |
 
-Loss figures are `1 - candidate_total / baseline_total` from each stage's `evidence/stage-N/SCORE.json`. Test counts come from `evidence/stage-N/<candidate8>/summary.json`, fault counts from `evidence/stage-N/faults.csv` and `evidence/stage-3/VERDICT.md`.
+Loss figures are `1 - candidate_total / baseline_total` from each stage's `evidence/stage-N/SCORE.json`. Test counts come from `evidence/stage-N/<candidate8>/summary.json`, fault counts from `evidence/stage-N/faults.csv`.
 
 **Stage 3 in detail.** Every product check passed at candidate `5b26b11`: 459 spec tests and 19 browser tests with none skipped, the organiser harness, world_3 timing with a slowest response of 0.4324 s, a kill -9 restart, and a rescore better than the baseline on 24 of 24 seeds, with no false claims. The gate failed (commit `818928b`) on the audit ledger and on test coverage: the REQ-5 and REQ-6 rows in `faults.csv` were merged into one line, the REQ-12 fault runs hit clone checkout errors, the auditor's fault batch overlapped the verifier's rescore on the same host, and the faults for REQ-1, 8, 9, 10 and 11 were caught only by tests named for other requirements. The tester added tests and the auditor planned a clean round 2. At 4:39 AM ET on Dec 21 the verifier marked its task blocked, waiting for a new candidate. No seat owned naming that candidate, so none did, and the room went idle. This was not a usage limit.
 
@@ -38,8 +38,7 @@ In stage 1 round 3, candidate `8c34b0a` passed all 172 spec tests and the organi
 - `plans/`: the planner's requirement list for each stage (35, 32 and 21 requirements).
 - `evidence/stage-N/`: `VERDICT.md` for every round, `SCORE.json` for the rescore, `faults.csv` and `AUDIT.md` for the fault ledger, one `summary.json` per verified candidate, and the verifier's timing and restart records.
 - `factory/`: the task-agnostic tools the seats and the operator use (`verify.sh`, `fault_check.sh`, `fault_batch.py`, `gate.sh`, `rescore.py`, `check_mandates.py`, `check_commits.py`, `scan_secrets.py`, `runlog.py`, `seat_usage.py`, `watch_room.py`, `run_stage.sh`) and `LESSONS.md`.
-- `stage-1/`, `stage-2/`: the passed services, each with its own `Dockerfile` and `RUN.md`.
-- `stage-3/`: the stage 3 service at the failed round 1 candidate plus the tester's later tests. It did not pass the gate.
+- `stage-1/`, `stage-2/`: the passed services, each with its own `Dockerfile` and `RUN.md`. Only finished stages are included. Stage 3's round 1 code is in git history at commit `5b26b11`, and its evidence is in `evidence/stage-3/`.
 
 ## How to run it
 

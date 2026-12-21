@@ -16,7 +16,7 @@ A seven-seat software factory in BAND Desktop. One person posts the job for each
 | interface | Claude Code | claude-sonnet-5-5 | pages a person uses, every state, checked in a browser at desktop and phone widths |
 | optimizer | Claude Code | claude-sonnet-5-5 | the decision module the spec scores, measured against the spec's baseline |
 
-`mandates-variants/opencode/` keeps the earlier open-weight practice variants for reference only (see ADR 8); `factory/run_stage.sh` uses `mandates/` alone.
+The earlier open-weight practice variants are not included in this repository (see ADR 8); `factory/run_stage.sh` uses `mandates/` alone.
 
 The mandates in `mandates/` are generic: they name roles, handoffs and evidence, never anything from a particular task. `python3 factory/check_mandates.py mandates` checks this offline.
 
@@ -101,7 +101,7 @@ Model usage for the whole run, stage 3 included, from `usage.json` (21 seat sess
 
 What the factory does when a stage stops early, and what still needs a person:
 
-- `factory/watch_room.py` never posts. It runs for up to 6.5 hours, longer than one usage window, and a stopped watcher can be replayed once from its log with `WATCH_ONCE=1` (command in `docs/JUDGED_RUN_COMMANDS.md`); replaying reads the room and posts nothing. Its status file shows, for each seat, whether it is working, idle, or stopped on the usage limit, read from the Claude Code session logs, and whether the stage closed with a gate-backed VERIFY PASS.
+- `factory/watch_room.py` never posts. It runs for up to 6.5 hours, longer than one usage window, and a stopped watcher can be replayed once from its log with `WATCH_ONCE=1` (usage in the header of `factory/watch_room.py`); replaying reads the room and posts nothing. Its status file shows, for each seat, whether it is working, idle, or stopped on the usage limit, read from the Claude Code session logs, and whether the stage closed with a gate-backed VERIFY PASS.
 - `factory/run_stage.sh` creates the initial room for stage 1 and requires explicit approval for provider usage. It refuses a second judged stage-1 dispatch and rejects judged stages 2–4; use `factory/dispatch_next_stage.sh` in the same room after the preceding gate-backed VERIFY PASS and planner final report. That helper also requires a fresh usage window and explicit approval for provider usage.
 - `factory/push_status.sh` pushes the result history and run status to the configured remote. It refuses by default and requires `CONFIRM_REMOTE_PUSH=yes` after the user approves; neither runner starts it automatically.
 - Practice rooms: `factory/resume_room.sh` posts a resume note only after a seat has stopped on the usage limit and no seat is still working. An idle room that is waiting on a scheduled check gets no note.
