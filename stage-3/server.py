@@ -720,10 +720,12 @@ def plan_inputs(day):
         live = sorted(k for k in vs if (eco, pkg, k) not in st.yanked)
         if live:
             releases[(eco, pkg)] = [vs[k][0] for k in live]
-    requires = {(eco, pkg): {t: [(r["package"], r["range"]) for r in reqs]
-                             for t, _day, reqs in vs.values() if reqs}
-                for (eco, pkg), vs in st.releases.items()}
-    return PlanInputs(deployments, advisories, releases, exposures, frozen, {p: v for p, v in requires.items() if v})
+    requires = {}
+    for (eco, pkg), vs in st.releases.items():
+        rl = [(t, [((eco, r["package"]), r["range"]) for r in reqs]) for t, _day, reqs in vs.values() if reqs]
+        if rl:
+            requires[(eco, pkg)] = rl
+    return PlanInputs(deployments, advisories, releases, exposures, frozen, requires)
 
 
 def ep_plan(ident, headers, raw):
