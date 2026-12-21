@@ -19,3 +19,5 @@ Reporting seeds (baseline candidate gap-closed), after the shared-slot bonus ove
 512 409700760 93953076 77.1%
 total 3681965302 935334490 74.6%  (12 of 12 better)
 Spec tests test_policy3 and test_plans3 (39) pass against the service at this policy; worst select_plan call 0.2 s at default size on a loaded host, 0.12 s on the largest when idle.
+
+Time caps (commit after 974a295): narrow candidate searches share a 10,000-node budget per call, deputies are generated most urgent first, and the exact rule 4 search is capped at 6,000 nodes. Reporting seeds with the caps (seeds 501-512): total 3681965302 -> 959367386 (73.9%), 12 of 12 better, rules 3 and 4 asserted every day. Largest shared quarter, seed 2: worst select_plan call about 0.25 s on a host at load 9 (was 0.4-0.67 s without the caps).

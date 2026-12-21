@@ -28,8 +28,9 @@ select_baseline is the stage 3 starting policy, kept for measurement only.
 """
 from weights import weight
 
-_NODES = 60000          # exact-search node budget for one select_plan call
+_NODES = 6000           # exact-search node budget for one select_plan call
 _GEN_NODES = 250        # node budget of the narrow search for one candidate
+GEN_TOTAL = 10000       # node budget of all narrow searches in one select_plan call
 SAMPLE = 2              # closing versions searched at each end when a single upgrade breaks a requirement
 DEPTH = 5
 REGEN = True               # most upgrades in a set the narrow search builds
@@ -87,6 +88,33 @@ class _Ctx:
         for aid, a in advisories.items():
             self.adv_by_pkg.setdefault(a["pkg"], []).append((aid, a))
         self.gains = {}
+        self.gen = [GEN_TOTAL]
+        self.memo = {}
+        self.rev = {}
+        for holder, table in self.reqk.items():
+            for needs in table.values():
+                for dep, _lo, _hi in needs:
+                    self.rev.setdefault(dep, set()).add(holder)
+        self.opts = {}
+        parent = {}
+
+        def find(x):
+            while parent.setdefault(x, x) != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+        for pkg, table in self.reqk.items():
+            for needs in table.values():
+                for dep, _lo, _hi in needs:
+                    parent[find(pkg)] = find(dep)
+        self.comp = {}
+        groups = {}
+        for x in list(parent):
+            groups.setdefault(find(x), []).append(x)
+        for members in groups.values():
+            members = tuple(sorted(members))
+            for x in members:
+                self.comp[x] = members
 
     def needs(self, pkg, key):
         t = self.reqk.get(pkg)
@@ -156,6 +184,17 @@ class _Dep:
                     return h, q, lo, hi
         return None
 
+    def single_ok(self, pkg, key):
+        """Whether moving only `pkg` to `key` leaves every requirement of and on it holding."""
+        run = self.run
+        for dep, lo, hi in self.ctx.needs(pkg, key):
+            if not _ok(run.get(dep), lo, hi):
+                return False
+        for _h, lo, hi in self.users(pkg):
+            if not _ok(key, lo, hi):
+                return False
+        return True
+
     def apply(self, moves):
         for pkg, key, _t in moves:
             self.run[pkg] = key
@@ -187,17 +226,50 @@ def _cost(chosen, d, taken):
     return n
 
 
-def _search(d, seed, rem, taken, depth_limit, max_sol, budget, wide):
+def _problem(d, chosen, cur, touched=None):
+    """First requirement of or on a moved package that would not hold in `cur` (the running
+    versions with `chosen` applied), as (holder, required package, lo, hi), else None."""
+    ctx, moved = d.ctx, d.moved
+    for group in (moved, chosen):
+        for q in group:
+            k = cur[q]
+            if touched is not None:
+                touched.add(q)
+                touched.update(ctx.rev.get(q, ()))
+            for dep, lo, hi in ctx.needs(q, k):
+                if touched is not None:
+                    touched.add(dep)
+                if not _ok(cur.get(dep), lo, hi):
+                    return q, dep, lo, hi
+            for h, lo, hi in d.users(q):
+                if h in chosen or h in moved:
+                    continue
+                if not _ok(k, lo, hi):
+                    return h, q, lo, hi
+    return None
+
+
+def _newer(ctx, pkg, r0, lo, hi, wide, use_range):
+    """Released versions of `pkg` newer than r0 (inside lo..hi when use_range), as the search offers
+    them: all when wide, else the three oldest and the newest."""
+    ck = (pkg, r0, lo, hi, wide, use_range)
+    r = ctx.opts.get(ck)
+    if r is None:
+        r = [kt for kt in ctx.rel.get(pkg, ()) if kt[0] > r0 and (not use_range or _ok(kt[0], lo, hi))]
+        if not wide and len(r) > 4:
+            r = r[:3] + r[-1:]
+        ctx.opts[ck] = r
+    return r
+
+
+def _search(d, seed, rem, taken, depth_limit, max_sol, budget, wide, touched=None):
     """Sets of upgrades of `d` that contain `seed` = (pkg, (key, text)) and that rule 3 allows to
     be added, the fewest upgrades first. Each package once; a requirement left broken is mended by
     moving the required package into its range or the requiring one to a newer release."""
     ctx = d.ctx
     sols = []
-
-    def options(lst):
-        if wide or len(lst) <= 4:
-            return lst
-        return lst[:3] + lst[-1:]
+    cur = dict(d.run)
+    check_cost = rem < depth_limit
 
     for depth in range(1, depth_limit + 1):
         seen = set()
@@ -206,35 +278,40 @@ def _search(d, seed, rem, taken, depth_limit, max_sol, budget, wide):
             if len(sols) >= max_sol or budget[0] <= 0:
                 return
             budget[0] -= 1
-            fk = frozenset((p, c[0]) for p, c in chosen.items())
-            if fk in seen:
+            if len(chosen) > 1:
+                fk = frozenset((p, c[0]) for p, c in chosen.items())
+                if fk in seen:
+                    return
+                seen.add(fk)
+            if (check_cost or len(chosen) > rem) and _cost(chosen, d, taken) > rem:
                 return
-            seen.add(fk)
-            if _cost(chosen, d, taken) > rem:
-                return
-            prob = d.problem(chosen)
+            prob = _problem(d, chosen, cur, touched)
             if prob is None:
                 sols.append(dict(chosen))
                 return
             if len(chosen) >= depth:
                 return
             holder, dep, lo, hi = prob
+            if touched is not None:
+                touched.add(holder)
+                touched.add(dep)
             opts = []
             if dep in d.run and dep not in d.moved and dep not in chosen:
-                r0 = d.run[dep]
-                opts += [(dep, kt) for kt in options([kt for kt in ctx.rel.get(dep, ())
-                                                      if kt[0] > r0 and _ok(kt[0], lo, hi)])]
+                opts += [(dep, kt) for kt in _newer(ctx, dep, d.run[dep], lo, hi, wide, True)]
             if holder not in d.moved and holder not in chosen and holder in d.run:
-                r0 = d.run[holder]
-                opts += [(holder, kt) for kt in options([kt for kt in ctx.rel.get(holder, ())
-                                                         if kt[0] > r0])]
+                opts += [(holder, kt) for kt in _newer(ctx, holder, d.run[holder], None, None, wide, False)]
             for p, kt in opts:
                 chosen[p] = kt
+                old = cur[p]
+                cur[p] = kt[0]
                 dfs(chosen)
+                cur[p] = old
                 del chosen[p]
                 if len(sols) >= max_sol or budget[0] <= 0:
                     return
+        cur[seed[0]] = seed[1][0]
         dfs({seed[0]: seed[1]})
+        cur[seed[0]] = d.run[seed[0]]
         if sols or budget[0] <= 0:
             break
     return sols
@@ -249,12 +326,29 @@ def _cands_for(d, taken, rem):
         closers = d.closers(pkg)
         for ci, (key, text) in enumerate(closers):
             chosen = {pkg: (key, text)}
-            if d.problem(chosen) is None:
+            if not d.moved and d.single_ok(pkg, key):
+                sols = [chosen]
+            elif d.moved and d.problem(chosen) is None:
                 sols = [chosen]
             else:
                 if not (ci < SAMPLE or ci >= len(closers) - SAMPLE):
                     continue
-                sols = _search(d, (pkg, (key, text)), ctx.slots, set(), DEPTH, 2, [_GEN_NODES], False)
+                if ctx.gen[0] <= 0:
+                    continue
+                mk = (pkg, key, frozenset(d.moved))
+                sols = None
+                for tp, tv, found in ctx.memo.get(mk, ()):
+                    if all(d.run.get(p) == v for p, v in zip(tp, tv)):
+                        sols = found
+                        break
+                if sols is None:
+                    spend = [min(_GEN_NODES, ctx.gen[0])]
+                    touched = {pkg}
+                    sols = _search(d, (pkg, (key, text)), ctx.slots, set(), DEPTH, 2, spend, False, touched)
+                    ctx.gen[0] -= min(_GEN_NODES, ctx.gen[0]) - spend[0]
+                    if spend[0] > 0:        # a search cut short by the budget is not reusable
+                        tp = tuple(sorted(touched))
+                        ctx.memo.setdefault(mk, []).append((tp, tuple(d.run.get(p) for p in tp), sols))
             for s in sols:
                 fk = frozenset((p, c[0]) for p, c in s.items())
                 if fk in seen:
@@ -280,7 +374,17 @@ def select_plan(day, slots, deployments, advisories, releases, exposures, frozen
     for (dep_id, pkg) in ctx.by_pair:
         ctx.pair_index.setdefault(dep_id, []).append(pkg)
     deps = {}
-    for dep_id in sorted(ctx.pair_index):
+    def urgency(dep_id):
+        crit = deployments[dep_id]["criticality"]
+        best = 0
+        for pkg in ctx.pair_index[dep_id]:
+            for e in ctx.by_pair[(dep_id, pkg)]:
+                a = advisories[e["advisory_id"]]
+                w = weight(crit, a["severity"], a["exploited_day"], e["fix_by"], day)
+                if w > best:
+                    best = w
+        return -best, dep_id
+    for dep_id in sorted(ctx.pair_index, key=urgency):
         d = deps[dep_id] = _Dep(ctx, dep_id)
         d.cands = _cands_for(d, set(), slots)
     out, used, taken = [], 0, set()
