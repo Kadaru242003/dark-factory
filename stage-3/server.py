@@ -821,7 +821,7 @@ def test_reset(raw):
     global STATE
     b = parse_body(raw)
     cfg = validate_reset(b)
-    ent = {"kind": "reset", "config": cfg}
+    ent = {"kind": "reset", "stage": 3, "config": cfg}
     write_journal([ent])
     STATE = State(cfg)
     return 204, None
@@ -831,26 +831,25 @@ def test_export():
     if STATE is None:
         raise Api(409, "not_ready", "no state")
     entries = journal_entries()
-    return 200, {"service": "exposure", "format": 1, "stage": 3, "journal": entries,
-                 "digest": digest(entries)}
+    return 200, {"service": "exposure", "format": 1, "journal": entries, "digest": digest(entries)}
 
 
 def test_import(raw):
     global STATE
     try:
         doc = json.loads(raw.decode("utf-8"))
-        older = isinstance(doc, dict) and set(doc) == {"service", "format", "journal", "digest"}
-        if not isinstance(doc, dict) or not (older or set(doc) == {"service", "format", "stage", "journal", "digest"}) \
-                or (not older and doc["stage"] != 3) or doc["service"] != "exposure" or doc["format"] != 1 or not isinstance(doc["journal"], list) \
+        if not isinstance(doc, dict) or set(doc) != {"service", "format", "journal", "digest"} \
+                or doc["service"] != "exposure" or doc["format"] != 1 or not isinstance(doc["journal"], list) \
                 or doc["digest"] != digest(doc["journal"]):
             raise ValueError("not an export")
         st = replay(doc["journal"])
     except Exception:  # pylint: disable=broad-except
         raise bad("not a document this service produced")
     journal = doc["journal"]
-    if older and st.highest > st.floor:
-        st.floor = st.highest
-        journal = journal + [{"kind": "floor", "day": st.highest, "effect": None, "idem": None}]
+    if not journal[0].get("stage"):       # exported by the stage-2 service: its past cannot be read back
+        st.floor = max(st.floor, st.highest)
+        journal = [{**journal[0], "stage": 3}] + journal[1:] \
+            + [{"kind": "floor", "day": st.highest, "effect": None, "idem": None}]
     write_journal(journal)
     STATE = st
     return 204, None
