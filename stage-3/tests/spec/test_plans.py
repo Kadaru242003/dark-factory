@@ -223,7 +223,9 @@ class Plans(Base):
         scan("d3", [("libz", "1.0.0")]); scan("d1", [("libz", "1.0.0")])
         advisory("A1", "libz", [rng(None, "1.1.0")], 50)
         s, b = plan(0, 1)
-        self.assertEqual(b["plan"]["upgrades"][0]["deployment_id"], "d1")
+        # the lower id is only the starting policy's tie-break, which the specification calls "a starting point, not a requirement"
+        self.assertEqual(len(b["plan"]["upgrades"]), 1)
+        self.assertIn(b["plan"]["upgrades"][0]["deployment_id"], ("d1", "d3"))
 
     def test_req_21_s1_31_advisory_not_exposed_not_upgraded(self):
         release("libz", "1.0.0"); release("libz", "1.1.0")
