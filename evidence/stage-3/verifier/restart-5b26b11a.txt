@@ -1,0 +1,19 @@
+first responses {'rel_libz_1.0.0': 201, 'rel_libz_1.1.0': 201, 'rel_api_1.0.0': 201, 'rel_api_1.1.0': 201, 'scan_d1': 200, 'adv': 201, 'freeze': 201, 'plan_day2': 201, 'scan_d1_day2': 200}
+ok   writes accepted
+ok   release records carry requires
+ok   exposure open on day 1 (as_of=1)
+ok   exposure closed by day-2 scan (live)
+ok   live and as_of reads equal after kill -9
+ok   export equal after kill -9
+ok   repeat same response: rel_libz_1.0.0
+ok   repeat same response: rel_libz_1.1.0
+ok   repeat same response: rel_api_1.0.0
+ok   repeat same response: rel_api_1.1.0
+ok   repeat same response: scan_d1
+ok   repeat same response: adv
+ok   repeat same response: freeze
+ok   repeat same response: plan_day2
+ok   repeat same response: scan_d1_day2
+as_of=1 exposures [200, {"exposures": [{"deployment_id": "d1", "advisory_id": "ADV-1", "ecosystem": "plain", "package": "libz", "version": "1.0.0", "opened_day": 1, "fix_by": 8, "via": ["api"], "exploited": false, "overdue": false}], "has_more": false}]
+plan [201, {"plan": {"day": 2, "slots": 2, "upgrades": []}}]
+RESTART PASS
