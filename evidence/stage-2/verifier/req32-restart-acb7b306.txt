@@ -1,0 +1,13 @@
+release 201 201 201
+before 201 200 200 201 201 [200, {"exposures": [{"deployment_id": "d1", "advisory_id": "ADV-1", "ecosystem": "wren", "package": "libz", "version": "1.0.0", "opened_day": 0, "fix_by": 7, "exploited": false, "overdue": false}], "
+ok   state equal after kill -9
+ok   export equal after kill -9
+ok   advisory repeat same response
+ok   scan repeat same response
+ok   yank repeat same response
+ok   freeze repeat same response
+ok   plan repeat same response
+ok   plan non-empty
+ok   writes accepted
+plan [201, {"plan": {"day": 0, "slots": 2, "upgrades": [{"deployment_id": "d1", "ecosystem": "wren", "package": "libz", "version": "1.2.0"}]}}]
+R9 PASS

@@ -11,3 +11,5 @@ Done:
 Next: auditor faults.csv at 3de4048 -> VERDICT.md, commit, gate.sh 2 3de4048 <evidence>.
 
 Round 1 result: VERIFY FAIL (evidence a3e12a8). Gate: REQ-30, REQ-31 faults missed (tester); not-auditable.csv at wrong path audit/ (auditor). Next round: full round on the new candidate (harness, verify.sh, timing, restart, auditor batch, rescore, VERDICT, gate).
+
+Round 2, candidate acb7b30 (tests only over 3de4048): harness pass (stage-2-round-2); verify.sh pass 294+19; restart PASS; timing confirm 4 quarters slowest 0.4223 s. Next: auditor batch, rescore, VERDICT, gate.
