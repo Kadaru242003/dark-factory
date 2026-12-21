@@ -17,3 +17,10 @@ Observation: in the batch, test_req_21_s1_35_volume_timing failed on every fault
 
 False claims: none. Builder's REQ-10 "partial" is conservative: rescore 24/24 better.
 Owners: REQ-1, 8, 9, 10, 11 test gaps -> tester. REQ-12 fault run -> auditor.
+
+Gate (factory/gate.sh 3 5b26b11a... c1f2ea08):
+- FAIL stage-3/ changed after the candidate; verify the newer commit instead (tester's tests 1fdabe8, ed4feec)
+- FAIL requirements with no caught fault and no not-auditable reason: REQ-1, REQ-5, REQ-6, REQ-8, REQ-9, REQ-10, REQ-11, REQ-12
+- GATE FAIL stage 3 candidate 5b26b11a99d0a6de141f06ad1655e2cab26e22d3 at c1f2ea0866ce56917358082b8ec131f78cfe8177 (2 problems)
+REQ-5 and REQ-6: their faults.csv rows are interleaved into one line (the REQ-6 row is cut off mid-field and the REQ-5 row starts inside it), so the gate reads neither as caught.
+Round 1 of 1 so far.
