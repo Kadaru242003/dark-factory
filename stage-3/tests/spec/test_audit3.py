@@ -194,3 +194,28 @@ class Sets(Base):
         w.adv = f.adv
         base, svc, none = one_day(self, w, 3)
         self.assertLessEqual(svc, base)
+
+
+class TieLoss(Base):
+    # ---------------------------------------------------------------- REQ-10
+    def test_req_10_loss_when_a_later_advisory_hits_the_newest_closing_version(self):
+        # a policy that takes the newest of several equally good closing versions is hit on day 3; the starting policy is not
+        for n_vers in (3, 4, 5):
+            with self.subTest(n_vers=n_vers):
+                vs = ["1.%d.0" % i for i in range(n_vers + 1)]
+                rel = {(P, "libz"): {v: [] for v in vs}}
+                adv = [A("A1", (P, "libz"), [(None, "1.1.0")], 80, 0),
+                       A("A2", (P, "libz"), [(vs[-1], None)], 80, 3)]
+                w = one_dep(rel, {(P, "libz"): vs[0]}, adv, windows=(0,))
+                self.assertLessEqual(service_loss(w, 1, 9), baseline_loss(w, 1, 9))
+
+    def test_req_10_loss_when_later_advisories_hit_the_newest_versions_of_several_packages(self):
+        rel, run, adv = {}, {}, []
+        for i, n in enumerate(("a", "b", "c")):
+            vs = ["1.%d.0" % j for j in range(5)]
+            rel[(P, n)] = {v: [] for v in vs}
+            run[(P, n)] = vs[0]
+            adv.append(A("X%d" % i, (P, n), [(None, "1.1.0")], 60 + i, 0))
+            adv.append(A("Y%d" % i, (P, n), [(vs[-1], None)], 60, 2 + i))
+        w = one_dep(rel, run, adv, windows=(0,))
+        self.assertLessEqual(service_loss(w, 3, 9), baseline_loss(w, 3, 9))
